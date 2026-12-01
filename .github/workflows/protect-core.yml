@@ -1,0 +1,38 @@
+name: Protect Core & Run Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ensure no private local/ or dist/ files are tracked in Git
+        run: |
+          BAD_FILES=$(git ls-files | grep -E '^(dist/|local/)' | grep -Ev '^local/(README\.md|[^/]+\.example\.(md|json)|domains/\.gitkeep)$' || true)
+          if [ -n "$BAD_FILES" ]; then
+            echo "❌ Forbidden local/ or dist/ files found in Git:"
+            echo "$BAD_FILES"
+            exit 1
+          fi
+          echo "✅ Repository is clean of local overrides."
+
+      - name: Run unit and MCP integration tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify standalone prompt build (core only)
+        run: |
+          python3 scripts/build-standalone.py --no-local --output /tmp/STANDALONE_CORE.md
+          test -s /tmp/STANDALONE_CORE.md
+          echo "✅ Standalone prompt built cleanly."

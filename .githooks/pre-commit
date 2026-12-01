@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Git pre-commit guard:
+# 1. ВСЕГДА блокирует попадание приватных файлов из local/ и dist/ в Git.
+# 2. Блокирует случайные локальные правки защищённого ядра, если не указан ALLOW_CORE_EDIT=1.
+
+STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACMRD)"
+
+if [ -z "$STAGED_FILES" ]; then
+  exit 0
+fi
+
+PROTECTED_CORE_REGEX='^(SKILL\.md|AGENTS\.md|protocol/|israel/|domains/|mcp-inspector/|scripts/|\.githooks/|\.github/)'
+LOCAL_PRIVATE_REGEX='^(dist/|local/)'
+LOCAL_ALLOWED_REGEX='^local/(README\.md|[^/]+\.example\.(md|json)|domains/\.gitkeep)$'
+
+BLOCKED_PRIVATE=()
+BLOCKED_CORE=()
+
+while IFS= read -r file; do
+  [ -z "$file" ] && continue
+
+  if [[ "$file" =~ $LOCAL_PRIVATE_REGEX ]] && [[ ! "$file" =~ $LOCAL_ALLOWED_REGEX ]]; then
+    BLOCKED_PRIVATE+=("$file")
+    continue
+  fi
+
+  if [[ "$file" =~ $PROTECTED_CORE_REGEX ]]; then
+    BLOCKED_CORE+=("$file")
+  fi
+done <<< "$STAGED_FILES"
+
+if [ "${#BLOCKED_PRIVATE[@]}" -gt 0 ]; then
+  echo ""
+  echo "❌ [ЗАБЛОКИРОВАНО] Попытка закоммитить приватные локальные файлы (local/ или dist/):"
+  for f in "${BLOCKED_PRIVATE[@]}"; do
+    echo "   - $f"
+  done
+  echo ""
+  echo "Файлы в local/ и dist/ предназначены только для локального использования и запрещены в Git."
+  echo "Уберите их из индекса: git reset HEAD <file>"
+  exit 1
+fi
+
+if [ "${#BLOCKED_CORE[@]}" -gt 0 ] && [ "${ALLOW_CORE_EDIT:-0}" != "1" ]; then
+  echo ""
+  echo "🛡️  [ЗАЩИТА ЯДРА] Заблокирован коммит изменений в защищённых файлах ядра:"
+  for f in "${BLOCKED_CORE[@]}"; do
+    echo "   - $f"
+  done
+  echo ""
+  echo "👉 Если вы хотите локально добавить функционал или усилить правила —"
+  echo "   перенесите правки в папку local/ (см. local/README.md). Они подхватятся автоматически и не попадут в Git."
+  echo ""
+  echo "👉 Если вы мейнтейнер и осознанно обновляете официальное ядро репозитория:"
+  echo "   ALLOW_CORE_EDIT=1 git commit -m \"...\""
+  exit 1
+fi
+
+exit 0

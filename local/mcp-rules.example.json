@@ -1,0 +1,15 @@
+{
+  "_comment": "Скопируйте в local/mcp-rules.json — mcp-inspector автоматически применит эти правила поверх ядра (файл игнорируется Git).",
+  "max_monthly_budget_nis": 150,
+  "require_shabbat_quiet_window_for_outreach": true,
+  "forbidden_patterns": [
+    {
+      "pattern": "vps|docker|kubernetes",
+      "reason": "Локальное правило: не предлагать self-hosted инфраструктуру (VPS/Docker) нетехническому владельцу бизнеса."
+    }
+  ],
+  "required_checklist_items": [
+    "fallback_plan",
+    "human_in_the_loop"
+  ]
+}

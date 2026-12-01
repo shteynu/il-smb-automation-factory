@@ -1,0 +1,21 @@
+# Локальные правки и усиления пользователя (НИКОГДА не попадают в Git)
+local/*
+!local/README.md
+!local/*.example.md
+!local/*.example.json
+!local/domains/
+local/domains/*
+!local/domains/.gitkeep
+
+# Собранные standalone-промпты (могут содержать локальные правки пользователя)
+dist/
+
+# Временные файлы и кеш
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+.DS_Store
+*.log
+.mcp-inspector-state/
