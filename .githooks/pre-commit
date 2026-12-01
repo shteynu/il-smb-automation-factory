@@ -11,7 +11,7 @@ if [ -z "$STAGED_FILES" ]; then
   exit 0
 fi
 
-PROTECTED_CORE_REGEX='^(SKILL\.md|AGENTS\.md|protocol/|israel/|domains/|mcp-inspector/|scripts/|\.githooks/|\.github/)'
+PROTECTED_CORE_REGEX='^(SKILL\.md|AGENTS\.md|protocol/|israel/|domains/|mcp-inspector/|web-wizard/|scripts/|\.githooks/|\.github/)'
 LOCAL_PRIVATE_REGEX='^(dist/|local/)'
 LOCAL_ALLOWED_REGEX='^local/(README\.md|[^/]+\.example\.(md|json)|domains/\.gitkeep)$'
 

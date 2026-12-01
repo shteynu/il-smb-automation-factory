@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ru" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Архитектор автоматизации для SMB в Израиле</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">IL</span>
+          <div>
+            <h1 id="app-title">Архитектор автоматизации для бизнеса в Израиле</h1>
+            <p id="app-subtitle" class="subtitle">
+              От задачи в бизнесе → к проверенному плану и готовому чертежу без техжаргона
+            </p>
+          </div>
+        </div>
+        <div class="topbar-controls">
+          <span id="local-badge" class="badge" hidden></span>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn is-active" data-lang="ru">РУС</button>
+            <button type="button" class="lang-btn" data-lang="he">עברית</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-shell">
+      <ol class="stepper" aria-label="Этапы">
+        <li class="step-pill is-active" data-step="1">
+          <span class="step-num">1</span>
+          <span data-i18n="step1">О бизнесе</span>
+        </li>
+        <li class="step-pill" data-step="2">
+          <span class="step-num">2</span>
+          <span data-i18n="step2">Черновик v1</span>
+        </li>
+        <li class="step-pill" data-step="3">
+          <span class="step-num">3</span>
+          <span data-i18n="step3">Аудит Израиля</span>
+        </li>
+        <li class="step-pill" data-step="4">
+          <span class="step-num">4</span>
+          <span data-i18n="step4">Готовый пакет</span>
+        </li>
+      </ol>
+
+      <div id="alert-box" class="alert" role="alert" aria-live="polite" hidden></div>
+
+      <!-- ШАГ 1: Бизнес-интервью -->
+      <section id="panel-1" class="card panel">
+        <h2 data-i18n="s1_heading">Шаг 1 · Расскажите коротко о задаче</h2>
+        <p class="lead" data-i18n="s1_lead">
+          Выберите подходящую сферу и ответьте на несколько простых вопросов — без технических терминов.
+        </p>
+
+        <fieldset class="fieldset">
+          <legend data-i18n="domain_label">1. Какая сфера ближе к вашей задаче?</legend>
+          <div id="domain-grid" class="card-grid" role="radiogroup"></div>
+        </fieldset>
+
+        <div class="form-grid">
+          <label class="field">
+            <span data-i18n="business_type_label">Форма бизнеса в Израиле</span>
+            <select id="business-type">
+              <option value="עוסק פטור">עוסק פטור (Осек Патур)</option>
+              <option value="עוסק מורשה">עוסק מורשה (Осек Мурше)</option>
+              <option value="חברה בע&quot;מ">חברה בע"מ (Компания LTD)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span data-i18n="volume_label">Сколько операций / заявок / чеков в месяц?</span>
+            <select id="monthly-volume">
+              <option value="до 5 операций в месяц (редко)">До 5 в месяц (редко)</option>
+              <option value="15–50 операций в месяц" selected>15–50 в месяц</option>
+              <option value="50–200 операций в месяц">50–200 в месяц</option>
+              <option value="больше 200 операций в месяц">Больше 200 в месяц</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span data-i18n="budget_label">Комфортный бюджет на сервисы (₪ / мес)</span>
+            <input id="budget-nis" type="number" min="0" step="10" value="80" />
+          </label>
+
+          <label class="field">
+            <span data-i18n="impl_label">Как планируете собирать решение?</span>
+            <select id="impl-mode">
+              <option value="сборка с ИИ-агентом (MCP + Chrome)" selected>Вместе с ИИ-агентом (MCP + Chrome)</option>
+              <option value="сам без программирования">Максимально просто, сам без кода</option>
+              <option value="передать подрядчику по ТЗ">Отдать специалисту / интегратору по ТЗ</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span data-i18n="pain_label">Что именно сейчас отнимает время или создаёт хаос?</span>
+          <textarea id="pain-point" rows="3">Сбор доходов и расходов за год, контроль лимита и самостоятельная подача годовой отчётности.</textarea>
+        </label>
+
+        <div class="form-grid">
+          <label class="field">
+            <span data-i18n="tools_label">Какие сервисы уже используете (через запятую)</span>
+            <input id="current-tools" type="text" value="Gmail, нет сервиса квитанций" />
+          </label>
+          <label class="field">
+            <span data-i18n="factors_label">Особые факторы (супруг, пенсия, подарок из-за границы, WhatsApp и т.д.)</span>
+            <input id="special-factors" type="text" value="супруг, пенсионные отчисления, подарок из-за границы один раз" />
+          </label>
+        </div>
+
+        <label id="osek-30-wrap" class="checkbox-row">
+          <input id="expenses-under-30" type="checkbox" checked />
+          <span data-i18n="osek_30_label">Реальные бизнес-расходы скорее меньше 30% от выручки (проверить режим עוסק זעיר)</span>
+        </label>
+
+        <label class="checkbox-row is-emphasis">
+          <input id="confirm-sms-boundary" type="checkbox" checked />
+          <span data-i18n="sms_boundary_label">
+            Подтверждаю границу безопасности: вход по SMS/паролям (банки, Gov.il) и финальную подачу/оплату всегда выполняю лично я.
+          </span>
+        </label>
+
+        <div class="actions">
+          <button id="btn-to-draft" type="button" class="btn btn-primary" data-i18n="btn_draft">
+            Собрать черновик плана v1 →
+          </button>
+        </div>
+      </section>
+
+      <!-- ШАГ 2: Черновик плана v1 -->
+      <section id="panel-2" class="card panel" hidden>
+        <h2 data-i18n="s2_heading">Шаг 2 · Черновик плана (v1) на утверждение</h2>
+        <div class="highlight-box">
+          <div class="tier-row">
+            <span class="tier-label" data-i18n="recommended_tier">Рекомендованный уровень:</span>
+            <strong id="draft-tier-badge" class="tier-pill"></strong>
+          </div>
+          <p id="draft-reason"></p>
+        </div>
+
+        <div class="subblock">
+          <h3 data-i18n="flags_heading">Обнаруженные израильские красные флажки</h3>
+          <div id="flags-list" class="chip-list"></div>
+        </div>
+
+        <p class="hint" data-i18n="s2_hint">
+          Если направление подходит — нажмите «Утверждаю». Сразу после этого система запустит отраслевой аудит по Израилю: сравнит готовые сервисы в ₪, проверит законы и уточнит план.
+        </p>
+
+        <div class="actions">
+          <button id="btn-back-1" type="button" class="btn btn-secondary" data-i18n="btn_back">← Назад</button>
+          <button id="btn-approve-audit" type="button" class="btn btn-primary" data-i18n="btn_approve">
+            Утверждаю · Запустить аудит по Израилю →
+          </button>
+        </div>
+      </section>
+
+      <!-- ШАГ 3: Отраслевая экспертиза -->
+      <section id="panel-3" class="card panel" hidden>
+        <h2 data-i18n="s3_heading">Шаг 3 · Отраслевая экспертиза по Израилю и правки (v1 → v2)</h2>
+
+        <div class="audit-grid">
+          <div class="audit-card">
+            <h3 data-i18n="audit_market">1. Рынок Израиля и альтернативы (в ₪)</h3>
+            <ul id="audit-alternatives"></ul>
+          </div>
+          <div class="audit-card">
+            <h3 data-i18n="audit_compliance">2. Риски и законы Израиля</h3>
+            <ul id="audit-compliance"></ul>
+          </div>
+          <div class="audit-card">
+            <h3 data-i18n="audit_diff">3. Что меняем в плане (Diff v1 → v2)</h3>
+            <ul id="audit-diff"></ul>
+          </div>
+        </div>
+
+        <div class="form-grid compact-top">
+          <label class="field">
+            <span data-i18n="final_cost_label">Итоговый ориентир стоимости софта (₪ / мес)</span>
+            <input id="final-cost-nis" type="number" min="0" step="10" value="0" />
+          </label>
+          <label class="checkbox-row">
+            <input id="sends-outreach" type="checkbox" />
+            <span data-i18n="outreach_label">План включает рассылки / автосообщения клиентам (проверить חוק הספאם и Шаббат)</span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="btn-back-2" type="button" class="btn btn-secondary" data-i18n="btn_back">← Назад</button>
+          <button id="btn-finalize" type="button" class="btn btn-primary" data-i18n="btn_finalize">
+            Проверить границы и собрать финальный пакет →
+          </button>
+        </div>
+      </section>
+
+      <!-- ШАГ 4: Двойной пакет -->
+      <section id="panel-4" class="card panel" hidden>
+        <div class="result-header">
+          <div>
+            <h2 data-i18n="s4_heading">Шаг 4 · Ваш готовый Двойной пакет</h2>
+            <p id="guardrail-summary" class="status-pass"></p>
+          </div>
+          <div class="export-actions">
+            <button id="btn-copy" type="button" class="btn btn-secondary" data-i18n="btn_copy">Копировать</button>
+            <button id="btn-download" type="button" class="btn btn-secondary" data-i18n="btn_download">Скачать .md</button>
+            <button id="btn-print" type="button" class="btn btn-primary" data-i18n="btn_print">Печать / PDF</button>
+          </div>
+        </div>
+
+        <div id="warnings-box" class="alert alert-warn" hidden></div>
+
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="passport" data-i18n="tab_passport">
+            📄 Бизнес-паспорт решения (для владельца)
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="buildpack" data-i18n="tab_buildpack">
+            🧰 Universal Build Pack (для ИИ-агента / подрядчика)
+          </button>
+        </div>
+
+        <pre id="doc-viewer" class="doc-viewer"></pre>
+
+        <div class="actions">
+          <button id="btn-restart" type="button" class="btn btn-secondary" data-i18n="btn_restart">
+            Начать новый расчёт
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script src="/wizard.js" defer></script>
+  </body>
+</html>
