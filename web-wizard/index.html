@@ -20,7 +20,7 @@
         </div>
         <div class="topbar-controls">
           <button id="btn-toggle-local" type="button" class="btn-chip" aria-expanded="false">
-            <span data-i18n="local_btn">⚙️ Мои правила (local/)</span>
+            <span data-i18n="local_btn">⚙️ Мои ограничения</span>
             <span id="local-badge" class="badge-dot" hidden></span>
           </button>
           <div class="lang-switch" role="group" aria-label="Language">
@@ -33,37 +33,37 @@
     </header>
 
     <main class="container main-shell">
-      <!-- Панель локальных правил local/mcp-rules.json (вне Git) -->
+      <!-- Панель личных ограничений (хранятся только на компьютере пользователя) -->
       <section id="local-settings-panel" class="card local-panel" hidden>
         <div class="local-panel-head">
           <div>
-            <h2 data-i18n="local_heading">Локальные границы безопасности (local/mcp-rules.json)</h2>
+            <h2 data-i18n="local_heading">Мои личные правила и бюджет</h2>
             <p class="hint" data-i18n="local_desc">
-              Сохраняются только на вашем компьютере (исключены из Git) и сразу применяются в MCP-инспекторе.
+              Сохраняются только на вашем компьютере и автоматически учитываются при проверке каждого плана.
             </p>
           </div>
           <button id="btn-close-local" type="button" class="btn btn-secondary btn-sm" data-i18n="btn_close">Закрыть</button>
         </div>
         <div class="form-grid">
           <label class="field">
-            <span data-i18n="local_budget_label">Жёсткий потолок бюджета на софт (₪ / мес, пусто = без лимита)</span>
+            <span data-i18n="local_budget_label">Максимум на сервисы в месяц (₪, пусто = без лимита)</span>
             <input id="local-max-budget" type="number" min="0" step="10" placeholder="150" />
           </label>
           <div class="local-checks">
             <label class="checkbox-row">
               <input id="local-shabbat" type="checkbox" />
-              <span data-i18n="local_shabbat_label">Обязательное «тихое окно» на Шаббат и праздники для рассылок</span>
+              <span data-i18n="local_shabbat_label">Не отправлять сообщения клиентам в Шаббат и праздники</span>
             </label>
             <label class="checkbox-row">
               <input id="local-no-vps" type="checkbox" />
-              <span data-i18n="local_novps_label">Запретить self-hosted серверы (VPS / Docker) в рекомендациях</span>
+              <span data-i18n="local_novps_label">Не предлагать сложные технические решения (нужно всё без программистов и серверов)</span>
             </label>
           </div>
         </div>
         <div class="actions">
           <span id="local-saved-msg" class="status-pass" hidden></span>
           <button id="btn-save-local" type="button" class="btn btn-primary" data-i18n="local_save">
-            Сохранить локально (вне Git)
+            Сохранить мои правила
           </button>
         </div>
       </section>
@@ -129,9 +129,9 @@
           <label class="field">
             <span data-i18n="impl_label">Как планируете собирать решение?</span>
             <select id="impl-mode">
-              <option value="десктопный ИИ-агент (Claude / Antigravity / Codex + Chrome)" selected>Через мой десктопный ИИ-агент (Claude / Antigravity / Codex)</option>
-              <option value="сам без программирования">Максимально просто, сам без кода</option>
-              <option value="передать подрядчику по ТЗ">Отдать специалисту / интегратору по ТЗ</option>
+              <option value="вместе с ИИ-помощником на компьютере (Claude / Antigravity / ChatGPT)" selected>Вместе с моим ИИ-помощником на компьютере (Claude / Antigravity / ChatGPT)</option>
+              <option value="сам без программирования">Максимально просто, сам без технических настроек</option>
+              <option value="передать специалисту по готовой инструкции">Отдать специалисту по готовой инструкции</option>
             </select>
           </label>
         </div>
@@ -265,10 +265,10 @@
 
         <div class="tabs no-print" role="tablist">
           <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="passport" data-i18n="tab_passport">
-            📄 Бизнес-паспорт решения (для владельца)
+            📄 Понятный план для владельца
           </button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="buildpack" data-i18n="tab_buildpack">
-            🧰 Технический Build Pack (для десктопного агента)
+            🧰 Инструкция для ИИ-помощника или специалиста
           </button>
         </div>
 

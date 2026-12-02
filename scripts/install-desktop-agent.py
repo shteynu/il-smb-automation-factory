@@ -217,14 +217,14 @@ def run_install(
 
 
 def interactive_prompt() -> list[str]:
-    print("\n=== 1-клик установщик: Архитектор автоматизации SMB (Израиль) ===")
-    print("Выберите ваш десктопный ИИ-агент:")
-    print("  1) Antigravity (плагин + MCP-инспектор)")
-    print("  2) Claude Desktop (конфиг MCP + пакет .mcpb)")
-    print("  3) Codex (скилл + MCP-инспектор)")
-    print("  4) Cursor (MCP-инспектор)")
-    print("  5) Gemini CLI (скилл)")
-    print("  6) Установить сразу для ВСЕХ [рекомендуется]")
+    print("\n=== Подключение помощника для бизнеса в Израиле ===")
+    print("Какая программа-помощник установлена у вас на компьютере?")
+    print("  1) Antigravity")
+    print("  2) Claude")
+    print("  3) Codex / ChatGPT")
+    print("  4) Cursor")
+    print("  5) Gemini")
+    print("  6) Подключить сразу ко всем программам [рекомендуется]")
     choice = input("\nВведите номер [по умолчанию 6]: ").strip() or "6"
     mapping = {
         "1": ["antigravity"],
@@ -280,10 +280,16 @@ def main() -> int:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, encoding="utf-8")
 
-    print("\n✅ Установка завершена:")
-    for r in results:
-        print("  -", json.dumps(r, ensure_ascii=False))
-    print("\nПерезапустите ваш десктопный ИИ-агент (или включите плагин в Antigravity) и начните диалог.")
+    names_ru = {
+        "antigravity": "Antigravity",
+        "claude": "Claude",
+        "codex": "Codex",
+        "cursor": "Cursor",
+        "gemini": "Gemini",
+    }
+    connected = ", ".join(names_ru.get(r["target"], r["target"]) for r in results)
+    print(f"\n✅ Готово! Помощник подключён для: {connected}.")
+    print("Перезапустите вашу программу-помощник и просто напишите ей вашу задачу обычными словами.")
     return 0
 
 

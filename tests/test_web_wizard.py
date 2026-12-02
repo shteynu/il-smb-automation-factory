@@ -169,6 +169,13 @@ class TestWebWizard(unittest.TestCase):
             re.search(r"[А-Яа-яЁё]", ok_res["business_passport_md"]),
             msg="Бизнес-паспорт на иврите не должен содержать кириллицы",
         )
+        # Проверка «чистоты языка»: в клиентском Бизнес-паспорте нет техжаргона
+        for jargon in ("MCP", "tier_2", "Tier ", "Diff", "Docker", "VPS", "JSON", "read-only", "opt-in", "API", "Build Pack"):
+            self.assertNotIn(
+                jargon,
+                ok_res["business_passport_md"],
+                msg=f"Технический термин '{jargon}' не должен попадать в Бизнес-паспорт владельца",
+            )
         self.assertIsNotNone(ok_res["passport_data"])
         self.assertEqual(len(ok_res["passport_data"]["comparison_rows"]), 3)
 

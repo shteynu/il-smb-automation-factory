@@ -28,6 +28,7 @@ from benchmarks import (  # noqa: E402
     BENCHMARKS_LAST_VERIFIED,
     DOMAIN_BENCHMARKS,
     get_benchmark,
+    get_tier_label,
     recommend_tier,
 )
 from engine import InspectorEngine  # noqa: E402
@@ -136,18 +137,19 @@ def render_blueprints(
         if "foreign_gift_isolation" in flags:
             extra_highlights.append(
                 {
-                    "ru": "Щит подарка из-за границы (מתנה מחו\"ל): перевод изолируется в папке 03-foreign-gift-shield/ и никогда не включается в оборот бизнеса.",
-                    "he": "מגן מתנה מחו\"ל: ההעברה מופרדת לתיקיית 03-foreign-gift-shield/ ולעולם אינה נספרת כמחזור עסקי.",
-                    "en": "Foreign Gift Shield: wire transfer is isolated in 03-foreign-gift-shield/ and strictly excluded from business turnover.",
+                    "ru": "Защита подарка из-за границы (מתנה מחו\"ל): перевод хранится в отдельной папке с письмом дарителя и никогда не включается в оборот бизнеса.",
+                    "he": "הגנה על מתנה מחו\"ל: ההעברה נשמרת בתיקייה נפרדת עם מכתב הנותן ולעולם אינה נספרת כמחזור עסקי.",
+                    "en": "Foreign Gift Shield: the transfer is kept in a separate folder with the donor letter and strictly excluded from business turnover.",
                 }[lang if lang in ("ru", "he", "en") else "ru"]
             )
 
     extra_md = ("\n" + "\n".join(f"- {h}" for h in extra_highlights) + "\n") if extra_highlights else ""
+    tier_label = get_tier_label(tier, lang)
 
     if lang == "he":
         business_passport = f"""# דרכון עסקי לפתרון: {title}
 
-> **שורה תחתונה:** רמת פתרון מומלצת **{tier}** בעלות משוערת של **{estimated_cost_nis:.0f} ₪ לחודש** *(עודכן: {BENCHMARKS_LAST_VERIFIED}; עוסק פטור אינו מקזז מע"מ)*.
+> **שורה תחתונה:** גישה מומלצת — **{tier_label}** בעלות משוערת של **{estimated_cost_nis:.0f} ₪ לחודש** *(עודכן: {BENCHMARKS_LAST_VERIFIED}; עוסק פטור אינו מקזז מע"מ)*.
 
 ## 1. תמונת מצב
 - **סוג עסק:** {discovery['business_type']} · {discovery['industry']}
@@ -159,7 +161,7 @@ def render_blueprints(
 ## 2. השוואה לשוק בישראל (ספקים ומחירים לבדיקה עדכנית)
 {alt_lines}
 
-## 3. מה השתנה אחרי בדיקת המומחה בישראל (Diff)
+## 3. מה שופר בעקבות בדיקת המומחה בישראל
 {diff_lines}
 
 ## 4. גבולות בטיחות וציות בישראל
@@ -168,12 +170,12 @@ def render_blueprints(
 ## 5. תוכנית פיילוט ל-14 יום
 """ + "\n".join(f"- **{d}:** {t}" for d, t in benchmark["pilot_steps"]) + """
 
-> **גבול אחריות:** המערכת היא כלי לארגון, סדר והכנת טיוטות ואינה מחליפה רואה חשבון / יועץ מס או עורך דין מוסמך. כניסה ב-SMS והגשה סופית מתבצעות תמיד על ידך.
+> **גבול אחריות:** העוזר הוא כלי לארגון, סדר והכנת טיוטות ואינו מחליף רואה חשבון / יועץ מס או עורך דין מוסמך. כניסה ב-SMS והגשה סופית מתבצעות תמיד על ידך.
 """
     elif lang == "en":
         business_passport = f"""# Business Solution Passport: {title}
 
-> **Bottom line:** Recommended level **{tier}** at an estimated **{estimated_cost_nis:.0f} ₪/month** *(verified: {BENCHMARKS_LAST_VERIFIED}; note: Osek Patur cannot reclaim VAT)*.
+> **Bottom line:** Recommended approach — **{tier_label}** at an estimated **{estimated_cost_nis:.0f} ₪/month** *(verified: {BENCHMARKS_LAST_VERIFIED}; note: Osek Patur cannot reclaim VAT)*.
 
 ## 1. Business Snapshot
 - **Entity & Industry:** {discovery['business_type']} · {discovery['industry']}
@@ -185,7 +187,7 @@ def render_blueprints(
 ## 2. Israel Market Alternatives
 {alt_lines}
 
-## 3. Key Improvements from Israel Domain Audit (Diff)
+## 3. Key Improvements After Review
 {diff_lines}
 
 ## 4. Israel Compliance & Safety Boundaries
@@ -199,7 +201,7 @@ def render_blueprints(
     else:
         business_passport = f"""# Бизнес-паспорт решения: {title}
 
-> **Главный итог:** рекомендованный уровень **{tier}** с ориентировочным бюджетом **{estimated_cost_nis:.0f} ₪/мес** *(актуальность базы: {BENCHMARKS_LAST_VERIFIED}; для עוסק פטור НДС не возмещается)*.
+> **Главный итог:** рекомендованный подход — **{tier_label}** с ориентировочным бюджетом **{estimated_cost_nis:.0f} ₪/мес** *(актуальность базы: {BENCHMARKS_LAST_VERIFIED}; для עוסק פטור НДС не возмещается)*.
 
 ## 1. Профиль задачи
 - **Форма бизнеса и сфера:** {discovery['business_type']} · {discovery['industry']}
@@ -211,16 +213,16 @@ def render_blueprints(
 ## 2. Альтернативы на рынке Израиля
 {alt_lines}
 
-## 3. Что улучшил отраслевой аудит по Израилю (Diff v1 → v2)
+## 3. Что улучшила проверка по Израилю
 {diff_lines}
 
-## 4. Щиты безопасности и комплаенс Израиля
+## 4. Щиты безопасности и правила Израиля
 {comp_lines}
 
-## 5. План запуска пилота на 14 дней
+## 5. План запуска на 14 дней
 """ + "\n".join(f"- **{d}:** {t}" for d, t in benchmark["pilot_steps"]) + """
 
-> **Граница ответственности:** ИИ-ассистент — это инструмент порядка, сверки и подготовки черновиков, а не лицензированный רואה חשבון / יועץ מס или юрист. Вход по SMS и финальная отправка отчётов/денег всегда остаются за человеком.
+> **Граница ответственности:** помощник — это инструмент порядка, сверки и подготовки черновиков, а не лицензированный רואה חשבון / יועץ מס или юрист. Вход по SMS и финальная отправка отчётов/денег всегда остаются за человеком.
 """
 
     build_pack = f"""# Universal Build Pack: {title}
@@ -274,6 +276,7 @@ def render_blueprints(
     passport_data = {
         "title": title,
         "tier": tier,
+        "tier_label": tier_label,
         "estimated_monthly_cost_nis": estimated_cost_nis,
         "last_verified": BENCHMARKS_LAST_VERIFIED,
         "business_type": discovery["business_type"],
@@ -452,6 +455,7 @@ def make_handler(state: WizardState) -> type[BaseHTTPRequestHandler]:
                             "discovery": res,
                             "draft": draft,
                             "recommended_tier": rec_tier,
+                            "recommended_tier_label": get_tier_label(rec_tier, lang),
                             "recommended_reason": rec_reason,
                         }
                     )
