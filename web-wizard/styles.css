@@ -169,15 +169,20 @@ body {
   inline-size: 1.5rem;
   block-size: 1.5rem;
   border-radius: 999px;
-  background: currentColor;
-  color: #fff;
+  background: var(--border);
+  color: var(--ink);
   font-size: 0.78rem;
   flex-shrink: 0;
 }
 
-.step-pill:not(.is-active):not(.is-done) .step-num {
-  background: var(--border);
-  color: var(--ink);
+.step-pill.is-active .step-num {
+  background: var(--accent);
+  color: #fff;
+}
+
+.step-pill.is-done .step-num {
+  background: var(--ok);
+  color: #fff;
 }
 
 .card {

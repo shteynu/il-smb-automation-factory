@@ -136,6 +136,33 @@ const I18N = {
   },
 };
 
+const FLAG_LABELS = {
+  ru: {
+    osek_patur_tax_rules: "Лимит עוסק פטור и режим 30% (עוסק זעיר)",
+    foreign_gift_isolation: "Изоляция подарка из-за границы (AML / הצהרת הון)",
+    spouse_joint_1301: "Совместный отчёт 1301 с супругом(ой)",
+    pension_dec31_deadline: "Пенсия: дедлайн взносов до 31 декабря",
+    israel_anti_spam_whatsapp: "חוק הספאם и официальный WhatsApp API",
+    needs_certified_receipts: "Нужен сертифицированный сервис квитанций",
+  },
+  he: {
+    osek_patur_tax_rules: "תקרת עוסק פטור ומסלול עוסק זעיר (30%)",
+    foreign_gift_isolation: "הפרדת מתנה מחו\"ל מהמחזור ותיעוד לבנק",
+    spouse_joint_1301: "דוח שנתי 1301 משותף לבני זוג",
+    pension_dec31_deadline: "פנסיה לעצמאים: הפקדה עד 31 בדצמבר",
+    israel_anti_spam_whatsapp: "חוק הספאם ו-WhatsApp Business API רשמי",
+    needs_certified_receipts: "נדרשת מערכת קבלות מאושרת",
+  },
+  en: {
+    osek_patur_tax_rules: "Osek Patur ceiling & Osek Zair (30%) track",
+    foreign_gift_isolation: "Foreign gift isolation (AML / capital declaration)",
+    spouse_joint_1301: "Joint Form 1301 with spouse",
+    pension_dec31_deadline: "Self-employed pension: Dec 31 deadline",
+    israel_anti_spam_whatsapp: "Israel Anti-Spam Law & Official WhatsApp API",
+    needs_certified_receipts: "Certified Israeli receipt software required",
+  },
+};
+
 const appState = {
   lang: "ru",
   domains: [],
@@ -143,6 +170,7 @@ const appState = {
   sessionId: null,
   activeStep: 1,
   activeTab: "passport",
+  detectedFlags: [],
   docs: { passport: "", buildpack: "" },
 };
 
@@ -172,11 +200,43 @@ function setStep(step) {
   });
 }
 
-function applyLanguage(lang) {
+function renderFlags() {
+  const flagsBox = $("flags-list");
+  if (!flagsBox) return;
+  flagsBox.innerHTML = "";
+  const labels = FLAG_LABELS[appState.lang] || FLAG_LABELS.ru;
+  const items = appState.detectedFlags.length
+    ? appState.detectedFlags.map((f) => labels[f] || f)
+    : [I18N[appState.lang].no_flags];
+  items.forEach((label) => {
+    const span = document.createElement("span");
+    span.className = "chip";
+    appendBidiSafe(span, label);
+    flagsBox.appendChild(span);
+  });
+}
+
+function appendBidiSafe(parent, text) {
+  const parts = String(text).split(/([\u0590-\u05FF]+(?:[\s"'״׳\-/]+[\u0590-\u05FF]+)*)/g);
+  parts.forEach((part) => {
+    if (!part) return;
+    if (/[\u0590-\u05FF]/.test(part)) {
+      const bdi = document.createElement("bdi");
+      bdi.dir = "rtl";
+      bdi.textContent = part;
+      parent.appendChild(bdi);
+    } else {
+      parent.appendChild(document.createTextNode(part));
+    }
+  });
+}
+
+async function applyLanguage(lang) {
   appState.lang = lang;
   const dict = I18N[lang] || I18N.ru;
   document.documentElement.lang = lang;
   document.documentElement.dir = dict.dir;
+  document.title = dict.appTitle;
   $("app-title").textContent = dict.appTitle;
   $("app-subtitle").textContent = dict.appSubtitle;
 
@@ -188,6 +248,12 @@ function applyLanguage(lang) {
     btn.classList.toggle("is-active", btn.dataset.lang === lang);
   });
   renderDomainCards();
+  renderFlags();
+
+  if (appState.activeStep === 4 && appState.sessionId) {
+    $("guardrail-summary").textContent = dict.pass_msg;
+    await runFinalize(false);
+  }
 }
 
 function renderDomainCards() {
@@ -225,9 +291,52 @@ function renderList(elId, items) {
   ul.innerHTML = "";
   items.forEach((item) => {
     const li = document.createElement("li");
-    li.textContent = item;
+    appendBidiSafe(li, item);
     ul.appendChild(li);
   });
+}
+
+async function runFinalize(advanceToStep4 = true) {
+  showAlert("");
+  const res = await apiPost("/api/session/finalize", {
+    session_id: appState.sessionId,
+    language: appState.lang,
+    estimated_monthly_cost_nis: Number($("final-cost-nis").value || 0),
+    expenses_under_30: $("expenses-under-30").checked,
+    sends_customer_outreach: $("sends-outreach").checked,
+    has_opt_in_and_unsubscribe: true,
+    has_shabbat_quiet_window: true,
+  });
+
+  if (!res.ok || res.data.status !== "PASS") {
+    const violations = res.data.guardrails?.violations || [res.data.message || "Нарушены границы безопасности"];
+    showAlert(violations.join(" | "));
+    return;
+  }
+
+  appState.docs.passport = res.data.business_passport_md;
+  appState.docs.buildpack = res.data.build_pack_md;
+  $("guardrail-summary").textContent = I18N[appState.lang].pass_msg;
+
+  const warnings = res.data.guardrails?.warnings || [];
+  const warnBox = $("warnings-box");
+  if (warnings.length) {
+    warnBox.textContent = warnings.join(" • ");
+    warnBox.hidden = false;
+  } else {
+    warnBox.hidden = true;
+  }
+
+  if (advanceToStep4) {
+    appState.activeTab = "passport";
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      const active = b.dataset.tab === "passport";
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    setStep(4);
+  }
+  renderDocViewer();
 }
 
 function renderDocViewer() {
@@ -285,15 +394,8 @@ async function init() {
     $("draft-tier-badge").textContent = discRes.data.recommended_tier;
     $("draft-reason").textContent = discRes.data.recommended_reason;
 
-    const flags = discRes.data.discovery.detected_israel_flags || [];
-    const flagsBox = $("flags-list");
-    flagsBox.innerHTML = "";
-    (flags.length ? flags : [I18N[appState.lang].no_flags]).forEach((f) => {
-      const span = document.createElement("span");
-      span.className = "chip";
-      span.textContent = f;
-      flagsBox.appendChild(span);
-    });
+    appState.detectedFlags = discRes.data.discovery.detected_israel_flags || [];
+    renderFlags();
 
     if (appState.selectedDomain === "osek-patur" && $("expenses-under-30").checked) {
       $("final-cost-nis").value = "0";
@@ -325,46 +427,7 @@ async function init() {
     setStep(3);
   });
 
-  $("btn-finalize").addEventListener("click", async () => {
-    showAlert("");
-    const res = await apiPost("/api/session/finalize", {
-      session_id: appState.sessionId,
-      language: appState.lang,
-      estimated_monthly_cost_nis: Number($("final-cost-nis").value || 0),
-      expenses_under_30: $("expenses-under-30").checked,
-      sends_customer_outreach: $("sends-outreach").checked,
-      has_opt_in_and_unsubscribe: true,
-      has_shabbat_quiet_window: true,
-    });
-
-    if (!res.ok || res.data.status !== "PASS") {
-      const violations = res.data.guardrails?.violations || [res.data.message || "Нарушены границы безопасности"];
-      showAlert(violations.join(" | "));
-      return;
-    }
-
-    appState.docs.passport = res.data.business_passport_md;
-    appState.docs.buildpack = res.data.build_pack_md;
-    $("guardrail-summary").textContent = I18N[appState.lang].pass_msg;
-
-    const warnings = res.data.guardrails?.warnings || [];
-    const warnBox = $("warnings-box");
-    if (warnings.length) {
-      warnBox.textContent = warnings.join(" • ");
-      warnBox.hidden = false;
-    } else {
-      warnBox.hidden = true;
-    }
-
-    appState.activeTab = "passport";
-    document.querySelectorAll(".tab-btn").forEach((b) => {
-      const active = b.dataset.tab === "passport";
-      b.classList.toggle("is-active", active);
-      b.setAttribute("aria-selected", String(active));
-    });
-    renderDocViewer();
-    setStep(4);
-  });
+  $("btn-finalize").addEventListener("click", () => runFinalize(true));
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
