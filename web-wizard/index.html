@@ -19,7 +19,10 @@
           </div>
         </div>
         <div class="topbar-controls">
-          <span id="local-badge" class="badge" hidden></span>
+          <button id="btn-toggle-local" type="button" class="btn-chip" aria-expanded="false">
+            <span data-i18n="local_btn">⚙️ Мои правила (local/)</span>
+            <span id="local-badge" class="badge-dot" hidden></span>
+          </button>
           <div class="lang-switch" role="group" aria-label="Language">
             <button type="button" class="lang-btn is-active" data-lang="ru">РУС</button>
             <button type="button" class="lang-btn" data-lang="he">עברית</button>
@@ -30,6 +33,41 @@
     </header>
 
     <main class="container main-shell">
+      <!-- Панель локальных правил local/mcp-rules.json (вне Git) -->
+      <section id="local-settings-panel" class="card local-panel" hidden>
+        <div class="local-panel-head">
+          <div>
+            <h2 data-i18n="local_heading">Локальные границы безопасности (local/mcp-rules.json)</h2>
+            <p class="hint" data-i18n="local_desc">
+              Сохраняются только на вашем компьютере (исключены из Git) и сразу применяются в MCP-инспекторе.
+            </p>
+          </div>
+          <button id="btn-close-local" type="button" class="btn btn-secondary btn-sm" data-i18n="btn_close">Закрыть</button>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span data-i18n="local_budget_label">Жёсткий потолок бюджета на софт (₪ / мес, пусто = без лимита)</span>
+            <input id="local-max-budget" type="number" min="0" step="10" placeholder="150" />
+          </label>
+          <div class="local-checks">
+            <label class="checkbox-row">
+              <input id="local-shabbat" type="checkbox" />
+              <span data-i18n="local_shabbat_label">Обязательное «тихое окно» на Шаббат и праздники для рассылок</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="local-no-vps" type="checkbox" />
+              <span data-i18n="local_novps_label">Запретить self-hosted серверы (VPS / Docker) в рекомендациях</span>
+            </label>
+          </div>
+        </div>
+        <div class="actions">
+          <span id="local-saved-msg" class="status-pass" hidden></span>
+          <button id="btn-save-local" type="button" class="btn btn-primary" data-i18n="local_save">
+            Сохранить локально (вне Git)
+          </button>
+        </div>
+      </section>
+
       <ol class="stepper" aria-label="Этапы">
         <li class="step-pill is-active" data-step="1">
           <span class="step-num">1</span>
@@ -91,7 +129,7 @@
           <label class="field">
             <span data-i18n="impl_label">Как планируете собирать решение?</span>
             <select id="impl-mode">
-              <option value="сборка с ИИ-агентом (MCP + Chrome)" selected>Вместе с ИИ-агентом (MCP + Chrome)</option>
+              <option value="десктопный ИИ-агент (Claude / Antigravity / Codex + Chrome)" selected>Через мой десктопный ИИ-агент (Claude / Antigravity / Codex)</option>
               <option value="сам без программирования">Максимально просто, сам без кода</option>
               <option value="передать подрядчику по ТЗ">Отдать специалисту / интегратору по ТЗ</option>
             </select>
@@ -199,9 +237,9 @@
         </div>
       </section>
 
-      <!-- ШАГ 4: Двойной пакет -->
+      <!-- ШАГ 4: Визуальный Бизнес-паспорт + Прикладные файлы + Build Pack -->
       <section id="panel-4" class="card panel" hidden>
-        <div class="result-header">
+        <div class="result-header no-print">
           <div>
             <h2 data-i18n="s4_heading">Шаг 4 · Ваш готовый Двойной пакет</h2>
             <p id="guardrail-summary" class="status-pass"></p>
@@ -213,20 +251,34 @@
           </div>
         </div>
 
-        <div id="warnings-box" class="alert alert-warn" hidden></div>
+        <div id="warnings-box" class="alert alert-warn no-print" hidden></div>
 
-        <div class="tabs" role="tablist">
+        <!-- Готовые прикладные файлы в 1 клик -->
+        <div id="utility-bar" class="utility-bar no-print" hidden>
+          <span class="utility-title" data-i18n="utility_heading">Готовые файлы для запуска сегодня:</span>
+          <div class="utility-buttons">
+            <button id="btn-dl-ics" type="button" class="btn btn-utility" data-i18n="btn_dl_ics">📅 Календарь дедлайнов (.ics)</button>
+            <button id="btn-dl-csv" type="button" class="btn btn-utility" data-i18n="btn_dl_csv">📊 Трекер для Excel (.csv)</button>
+            <button id="btn-dl-gift" type="button" class="btn btn-utility" data-i18n="btn_dl_gift" hidden>✉️ Шаблон письма дарителя (HE/EN)</button>
+          </div>
+        </div>
+
+        <div class="tabs no-print" role="tablist">
           <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="passport" data-i18n="tab_passport">
             📄 Бизнес-паспорт решения (для владельца)
           </button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="buildpack" data-i18n="tab_buildpack">
-            🧰 Universal Build Pack (для ИИ-агента / подрядчика)
+            🧰 Технический Build Pack (для десктопного агента)
           </button>
         </div>
 
-        <pre id="doc-viewer" class="doc-viewer"></pre>
+        <!-- Визуальный рендер Бизнес-паспорта (Tab 1) -->
+        <article id="passport-visual" class="passport-visual"></article>
 
-        <div class="actions">
+        <!-- Сырой Build Pack (Tab 2) -->
+        <pre id="doc-viewer" class="doc-viewer no-print" hidden></pre>
+
+        <div class="actions no-print">
           <button id="btn-restart" type="button" class="btn btn-secondary" data-i18n="btn_restart">
             Начать новый расчёт
           </button>

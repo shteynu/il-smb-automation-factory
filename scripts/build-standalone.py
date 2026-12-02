@@ -22,7 +22,7 @@ def strip_frontmatter(text: str) -> str:
 
 
 def read_md(path: Path) -> str:
-    return path.read_text(encoding="utf-8").strip()
+    return strip_frontmatter(path.read_text(encoding="utf-8"))
 
 
 def collect_local_files(repo_root: Path) -> dict[str, list[Path]]:

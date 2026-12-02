@@ -28,34 +28,29 @@ cd il-smb-automation-factory
 bash scripts/install-hooks.sh
 ```
 
-### 2. Подключение в агентских системах (Antigravity / Claude Code / Codex / Gemini CLI / Cursor)
-- Укажите агенту этот репозиторий (точкой входа служат `SKILL.md` и `AGENTS.md`).
-- Для жёсткого контроля фаз и границ подключите встроенный **MCP-инспектор** (чистый Python 3, **0 внешних зависимостей**):
+### 2. 1-клик установка во ВСЕ десктопные ИИ-агенты (BYO Desktop Agent)
+Если клиент работает через свой десктопный агент (**Antigravity**, **Claude Desktop**, **Codex**, **Cursor**, **Gemini CLI**) — просто запустите установщик (или дважды кликните `Install-Desktop-Agent.command` на macOS / `Install-Desktop-Agent.bat` на Windows):
 
-```json
-{
-  "mcpServers": {
-    "il-smb-inspector": {
-      "command": "python3",
-      "args": ["/ПОЛНЫЙ/ПУТЬ/К/il-smb-automation-factory/mcp-inspector/server.py"]
-    }
-  }
-}
-```
-
-### 3. Использование в веб-чатах (ChatGPT / Gemini Gems / Grok)
-Соберите единый промпт одной командой:
 ```bash
-python3 scripts/build-standalone.py
+python3 scripts/install-desktop-agent.py --target all
 ```
-Готовый файл появится в `dist/STANDALONE_PROMPT.md` — вставьте его в системные инструкции вашего GPT / Gem / Grok-проекта.
 
-### 4. Веб-витрина для нетехнических владельцев бизнеса (`web-wizard`, RU / עברית RTL / EN)
-Запустите локальный мастер на чистом Python 3 (без `npm` и `pip`):
+Что делает установщик автоматически (с резервными копиями `.bak`):
+- **Antigravity:** собирает полноценный плагин в `~/.gemini/config/plugins/il-smb-automation-factory/` (`plugin.json`, `assets/logo.svg`, `skills/`, `rules/AGENTS.md`, `mcp_config.json`).
+- **Claude Desktop:** безопасно добавляет `il-smb-inspector` в `claude_desktop_config.json` + собирает пакет `dist/il-smb-automation-factory.mcpb`.
+- **Codex / Cursor / Gemini CLI:** устанавливает скилл и/или MCP-блок в локальные конфиги.
+- Пересобирает `dist/STANDALONE_PROMPT.md` для веб-чатов (ChatGPT / Grok / Gemini Gems).
+
+### 3. Веб-витрина и визуальный PDF-паспорт (`web-wizard`, RU / עברית RTL / EN)
+Запустите локальный мастер и визуальный генератор отчёта на чистом Python 3 (без `npm` и `pip`):
 ```bash
 python3 web-wizard/app.py
 ```
-Откройте `http://127.0.0.1:8765` — владелец выбирает сферу карточкой, проходит 4 шага поверх `mcp-inspector`, видит отраслевой аудит по Израилю и скачивает **Бизнес-паспорт** + **Universal Build Pack** (или сохраняет в PDF).
+Откройте `http://127.0.0.1:8765`:
+- 100% нативные триязычные отчёты (**русский / עברית RTL / English**) без смешивания языков;
+- визуальный **Бизнес-паспорт** с таблицей сравнения в `₪` и чистой печатью в PDF;
+- скачивание прикладных файлов в 1 клик (`.ics` календарь дедлайнов, `.csv` трекер для Excel, двуязычный шаблон письма дарителя HE/EN);
+- графическая панель **«⚙️ Мои правила (`local/`)»** — сохраняет ваши лимиты бюджета и Шаббат-правила в `local/mcp-rules.json` без ручного редактирования JSON и вне Git.
 
 ---
 

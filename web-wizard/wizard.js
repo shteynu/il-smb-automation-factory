@@ -3,6 +3,15 @@ const I18N = {
     dir: "ltr",
     appTitle: "Архитектор автоматизации для бизнеса в Израиле",
     appSubtitle: "От задачи в бизнесе → к проверенному плану и готовому чертежу без техжаргона",
+    local_btn: "⚙️ Мои правила (local/)",
+    local_heading: "Локальные границы безопасности (local/mcp-rules.json)",
+    local_desc: "Сохраняются только на вашем компьютере (исключены из Git) и сразу применяются в MCP-инспекторе.",
+    local_budget_label: "Жёсткий потолок бюджета на софт (₪ / мес, пусто = без лимита)",
+    local_shabbat_label: "Обязательное «тихое окно» на Шаббат и праздники для рассылок",
+    local_novps_label: "Запретить self-hosted серверы (VPS / Docker) в рекомендациях",
+    local_save: "Сохранить локально (вне Git)",
+    local_saved: "✅ Сохранено в local/mcp-rules.json",
+    btn_close: "Закрыть",
     step1: "О бизнесе",
     step2: "Черновик v1",
     step3: "Аудит Израиля",
@@ -38,16 +47,41 @@ const I18N = {
     btn_copied: "Скопировано ✓",
     btn_download: "Скачать .md",
     btn_print: "Печать / PDF",
+    utility_heading: "Готовые файлы для запуска сегодня:",
+    btn_dl_ics: "📅 Календарь дедлайнов (.ics)",
+    btn_dl_csv: "📊 Трекер для Excel (.csv)",
+    btn_dl_gift: "✉️ Шаблон письма дарителя (HE/EN)",
     tab_passport: "📄 Бизнес-паспорт решения (для владельца)",
-    tab_buildpack: "🧰 Universal Build Pack (для ИИ-агента / подрядчика)",
+    tab_buildpack: "🧰 Технический Build Pack (для десктопного агента)",
     btn_restart: "Начать новый расчёт",
     pass_msg: "✅ Проверка границ (MCP Inspector) пройдена: PASS",
     no_flags: "Стандартные проверки Израиля",
+    p_level: "Уровень",
+    p_cost: "Бюджет",
+    p_verified: "Проверено",
+    p_compare: "Сравнение вариантов в ₪",
+    p_col1: "Вариант",
+    p_col2: "Стоимость",
+    p_col3: "Время владельца",
+    p_col4: "Главный вывод",
+    p_diff: "Что улучшил отраслевой аудит по Израилю",
+    p_shields: "Щиты безопасности и комплаенс Израиля",
+    p_pilot: "План запуска пилота на 14 дней",
+    p_disclaimer: "Граница ответственности: ИИ-ассистент — это инструмент порядка, сверки и подготовки черновиков, а не лицензированный רואה חשבון / יועץ מס или юрист. Вход по SMS и финальная отправка отчётов/денег всегда остаются за человеком.",
   },
   he: {
     dir: "rtl",
     appTitle: "אדריכל אוטומציה לעסקים קטנים ובינוניים בישראל",
     appSubtitle: "מבעיה עסקית → לתוכנית בדוקה בישראל ומפרט מוכן לביצוע בלי ז׳רגון טכני",
+    local_btn: "⚙️ הכללים שלי (local/)",
+    local_heading: "גבולות בטיחות מקומיים (local/mcp-rules.json)",
+    local_desc: "נשמרים רק במחשב שלך (ללא Git) ומופעלים מיד בתוך ה-MCP Inspector.",
+    local_budget_label: "תקרת תקציב קשיחה לתוכנה (₪ / חודש, ריק = ללא מגבלה)",
+    local_shabbat_label: "חובת ״חלון שקט״ בשבתות וחגים לכל דיוור ללקוחות",
+    local_novps_label: "איסור המלצה על שרתים עצמאיים (VPS / Docker)",
+    local_save: "שמירה מקומית (ללא Git)",
+    local_saved: "✅ נשמר ב-local/mcp-rules.json",
+    btn_close: "סגירה",
     step1: "על העסק",
     step2: "טיוטה v1",
     step3: "בדיקת שוק בישראל",
@@ -83,16 +117,41 @@ const I18N = {
     btn_copied: "הועתק ✓",
     btn_download: "הורדת .md",
     btn_print: "הדפסה / PDF",
+    utility_heading: "קבצים מוכנים להתחלה כבר היום:",
+    btn_dl_ics: "📅 תזכורות ליומן (.ics)",
+    btn_dl_csv: "📊 גיליון מעקב ל-Excel (.csv)",
+    btn_dl_gift: "✉️ תבנית תצהיר מתנה מחו\"ל (HE/EN)",
     tab_passport: "📄 דרכון עסקי (לבעל העסק)",
-    tab_buildpack: "🧰 Universal Build Pack (לסוכן AI / ספק)",
+    tab_buildpack: "🧰 מפרט Build Pack (לסוכן שולחני)",
     btn_restart: "התחלת בדיקה חדשה",
     pass_msg: "✅ בדיקת גבולות בטיחות (MCP Inspector) עברה בהצלחה: PASS",
     no_flags: "בדיקות סטנדרטיות בישראל",
+    p_level: "רמה",
+    p_cost: "תקציב משוער",
+    p_verified: "עודכן",
+    p_compare: "השוואת חלופות ב-₪",
+    p_col1: "חלופה",
+    p_col2: "עלות",
+    p_col3: "זמן בעל העסק",
+    p_col4: "שורה תחתונה",
+    p_diff: "מה שופר בעקבות בדיקת המומחה בישראל",
+    p_shields: "מגני בטיחות וציות בישראל",
+    p_pilot: "תוכנית פיילוט ל-14 יום",
+    p_disclaimer: "גבול אחריות: סוכן ה-AI הוא כלי לארגון, סדר והכנת טיוטות ואינו מחליף רואה חשבון / יועץ מס או עורך דין מוסמך. כניסה ב-SMS והגשה סופית מתבצעות תמיד על ידך.",
   },
   en: {
     dir: "ltr",
     appTitle: "Israel SMB Automation Architect",
     appSubtitle: "From business problem → to an Israel-verified plan and portable build pack with zero tech jargon",
+    local_btn: "⚙️ My Rules (local/)",
+    local_heading: "Local Safety Boundaries (local/mcp-rules.json)",
+    local_desc: "Saved strictly on your machine (gitignored) and enforced immediately by the MCP Inspector.",
+    local_budget_label: "Hard monthly software budget cap (₪ / mo, blank = no cap)",
+    local_shabbat_label: "Require Shabbat & holiday quiet window for customer outreach",
+    local_novps_label: "Forbid self-hosted servers (VPS / Docker) in recommendations",
+    local_save: "Save Locally (Gitignored)",
+    local_saved: "✅ Saved to local/mcp-rules.json",
+    btn_close: "Close",
     step1: "About Business",
     step2: "Draft v1",
     step3: "Israel Audit",
@@ -128,11 +187,27 @@ const I18N = {
     btn_copied: "Copied ✓",
     btn_download: "Download .md",
     btn_print: "Print / PDF",
+    utility_heading: "Ready-to-use starter files:",
+    btn_dl_ics: "📅 Deadline Calendar (.ics)",
+    btn_dl_csv: "📊 Excel Tracker (.csv)",
+    btn_dl_gift: "✉️ Foreign Gift Letter (HE/EN)",
     tab_passport: "📄 Business Passport (for Owner)",
-    tab_buildpack: "🧰 Universal Build Pack (for AI Agent / Builder)",
+    tab_buildpack: "🧰 Technical Build Pack (for Desktop Agent)",
     btn_restart: "Start New Assessment",
     pass_msg: "✅ Guardrail Audit (MCP Inspector): PASS",
     no_flags: "Standard Israel checks",
+    p_level: "Tier",
+    p_cost: "Est. Budget",
+    p_verified: "Verified",
+    p_compare: "Option Comparison (₪)",
+    p_col1: "Option",
+    p_col2: "Cost",
+    p_col3: "Owner Time",
+    p_col4: "Bottom Line",
+    p_diff: "What the Israel Domain Audit Improved",
+    p_shields: "Israel Compliance & Safety Shields",
+    p_pilot: "14-Day Pilot Plan",
+    p_disclaimer: "Liability Boundary: This AI assistant organizes data and prepares drafts — it is not a licensed CPA, tax advisor, or lawyer. All SMS logins and final submissions remain strictly human-executed.",
   },
 };
 
@@ -171,6 +246,8 @@ const appState = {
   activeStep: 1,
   activeTab: "passport",
   detectedFlags: [],
+  passportData: null,
+  artifacts: null,
   docs: { passport: "", buildpack: "" },
 };
 
@@ -200,6 +277,25 @@ function setStep(step) {
   });
 }
 
+function appendBidiSafe(parent, text) {
+  if (appState.lang === "he") {
+    parent.appendChild(document.createTextNode(String(text)));
+    return;
+  }
+  const parts = String(text).split(/([\u0590-\u05FF]+(?:[\s"'״׳\-/]+[\u0590-\u05FF]+)*)/g);
+  parts.forEach((part) => {
+    if (!part) return;
+    if (/[\u0590-\u05FF]/.test(part)) {
+      const bdi = document.createElement("bdi");
+      bdi.dir = "rtl";
+      bdi.textContent = part;
+      parent.appendChild(bdi);
+    } else {
+      parent.appendChild(document.createTextNode(part));
+    }
+  });
+}
+
 function renderFlags() {
   const flagsBox = $("flags-list");
   if (!flagsBox) return;
@@ -216,46 +312,6 @@ function renderFlags() {
   });
 }
 
-function appendBidiSafe(parent, text) {
-  const parts = String(text).split(/([\u0590-\u05FF]+(?:[\s"'״׳\-/]+[\u0590-\u05FF]+)*)/g);
-  parts.forEach((part) => {
-    if (!part) return;
-    if (/[\u0590-\u05FF]/.test(part)) {
-      const bdi = document.createElement("bdi");
-      bdi.dir = "rtl";
-      bdi.textContent = part;
-      parent.appendChild(bdi);
-    } else {
-      parent.appendChild(document.createTextNode(part));
-    }
-  });
-}
-
-async function applyLanguage(lang) {
-  appState.lang = lang;
-  const dict = I18N[lang] || I18N.ru;
-  document.documentElement.lang = lang;
-  document.documentElement.dir = dict.dir;
-  document.title = dict.appTitle;
-  $("app-title").textContent = dict.appTitle;
-  $("app-subtitle").textContent = dict.appSubtitle;
-
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.dataset.i18n;
-    if (dict[key]) el.textContent = dict[key];
-  });
-  document.querySelectorAll(".lang-btn").forEach((btn) => {
-    btn.classList.toggle("is-active", btn.dataset.lang === lang);
-  });
-  renderDomainCards();
-  renderFlags();
-
-  if (appState.activeStep === 4 && appState.sessionId) {
-    $("guardrail-summary").textContent = dict.pass_msg;
-    await runFinalize(false);
-  }
-}
-
 function renderDomainCards() {
   const grid = $("domain-grid");
   grid.innerHTML = "";
@@ -266,7 +322,7 @@ function renderDomainCards() {
     btn.className = "domain-card" + (d.key === appState.selectedDomain ? " is-selected" : "");
     btn.setAttribute("role", "radio");
     btn.setAttribute("aria-checked", String(d.key === appState.selectedDomain));
-    btn.textContent = d[titleKey] || d.title_ru;
+    appendBidiSafe(btn, d[titleKey] || d.title_ru);
     btn.addEventListener("click", () => {
       appState.selectedDomain = d.key;
       $("osek-30-wrap").hidden = d.key !== "osek-patur";
@@ -274,6 +330,171 @@ function renderDomainCards() {
     });
     grid.appendChild(btn);
   });
+}
+
+function renderList(elId, items) {
+  const ul = $(elId);
+  ul.innerHTML = "";
+  items.forEach((item) => {
+    const li = document.createElement("li");
+    appendBidiSafe(li, item);
+    ul.appendChild(li);
+  });
+}
+
+function renderVisualPassport() {
+  const root = $("passport-visual");
+  const p = appState.passportData;
+  const dict = I18N[appState.lang] || I18N.ru;
+  root.innerHTML = "";
+  if (!p) return;
+
+  // 1. Hero
+  const hero = document.createElement("div");
+  hero.className = "passport-hero";
+  const h3 = document.createElement("h3");
+  appendBidiSafe(h3, p.title);
+  hero.appendChild(h3);
+
+  const metrics = document.createElement("div");
+  metrics.className = "passport-metrics";
+  [
+    `${dict.p_level}: ${String(p.tier).toUpperCase()}`,
+    `${dict.p_cost}: ${Math.round(p.estimated_monthly_cost_nis)} ₪/мес`.replace("₪/мес", appState.lang === "he" ? "₪/חודש" : appState.lang === "en" ? "₪/mo" : "₪/мес"),
+    `${dict.p_verified}: ${p.last_verified}`,
+  ].forEach((m) => {
+    const span = document.createElement("span");
+    span.className = "metric-pill";
+    span.textContent = m;
+    metrics.appendChild(span);
+  });
+  hero.appendChild(metrics);
+  root.appendChild(hero);
+
+  // 2. Extra Highlights + Audit Diff
+  const diffSec = document.createElement("section");
+  diffSec.className = "passport-section";
+  const diffH4 = document.createElement("h4");
+  diffH4.textContent = dict.p_diff;
+  diffSec.appendChild(diffH4);
+  const diffUl = document.createElement("ul");
+  diffUl.className = "shield-list";
+  (p.extra_highlights || []).forEach((h) => {
+    const li = document.createElement("li");
+    li.className = "shield-item is-highlight";
+    appendBidiSafe(li, h);
+    diffUl.appendChild(li);
+  });
+  (p.diff || []).forEach((d) => {
+    const li = document.createElement("li");
+    li.className = "shield-item";
+    appendBidiSafe(li, d);
+    diffUl.appendChild(li);
+  });
+  diffSec.appendChild(diffUl);
+  root.appendChild(diffSec);
+
+  // 3. Comparison Table
+  const tblSec = document.createElement("section");
+  tblSec.className = "passport-section";
+  const tblH4 = document.createElement("h4");
+  tblH4.textContent = dict.p_compare;
+  tblSec.appendChild(tblH4);
+
+  const wrap = document.createElement("div");
+  wrap.className = "table-wrap";
+  const table = document.createElement("table");
+  table.className = "compare-table";
+  const thead = document.createElement("thead");
+  const hr = document.createElement("tr");
+  [dict.p_col1, dict.p_col2, dict.p_col3, dict.p_col4].forEach((col) => {
+    const th = document.createElement("th");
+    th.textContent = col;
+    hr.appendChild(th);
+  });
+  thead.appendChild(hr);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  (p.comparison_rows || []).forEach((row) => {
+    const tr = document.createElement("tr");
+    row.forEach((cell) => {
+      const td = document.createElement("td");
+      appendBidiSafe(td, cell);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  tblSec.appendChild(wrap);
+  root.appendChild(tblSec);
+
+  // 4. Compliance Shields
+  const compSec = document.createElement("section");
+  compSec.className = "passport-section";
+  const compH4 = document.createElement("h4");
+  compH4.textContent = dict.p_shields;
+  compSec.appendChild(compH4);
+  const compUl = document.createElement("ul");
+  compUl.className = "shield-list";
+  (p.compliance || []).forEach((c) => {
+    const li = document.createElement("li");
+    li.className = "shield-item";
+    appendBidiSafe(li, c);
+    compUl.appendChild(li);
+  });
+  compSec.appendChild(compUl);
+  root.appendChild(compSec);
+
+  // 5. 14-Day Pilot
+  const pilotSec = document.createElement("section");
+  pilotSec.className = "passport-section";
+  const pilotH4 = document.createElement("h4");
+  pilotH4.textContent = dict.p_pilot;
+  pilotSec.appendChild(pilotH4);
+  const grid = document.createElement("div");
+  grid.className = "pilot-grid";
+  (p.pilot_steps || []).forEach((step) => {
+    const card = document.createElement("div");
+    card.className = "pilot-card";
+    const badge = document.createElement("span");
+    badge.className = "pilot-days";
+    badge.textContent = step.days;
+    const text = document.createElement("p");
+    appendBidiSafe(text, step.text);
+    card.appendChild(badge);
+    card.appendChild(text);
+    grid.appendChild(card);
+  });
+  pilotSec.appendChild(grid);
+  root.appendChild(pilotSec);
+
+  // 6. Disclaimer
+  const disc = document.createElement("div");
+  disc.className = "passport-disclaimer";
+  appendBidiSafe(disc, dict.p_disclaimer);
+  root.appendChild(disc);
+}
+
+function renderActiveTabView() {
+  const isPassport = appState.activeTab === "passport";
+  $("passport-visual").hidden = !isPassport;
+  $("doc-viewer").hidden = isPassport;
+  if (isPassport) {
+    renderVisualPassport();
+  } else {
+    $("doc-viewer").textContent = appState.docs.buildpack || "";
+  }
+}
+
+function downloadFile(filename, content, mime = "text/plain;charset=utf-8") {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
 
 async function apiPost(url, payload) {
@@ -286,14 +507,44 @@ async function apiPost(url, payload) {
   return { ok: resp.ok, data };
 }
 
-function renderList(elId, items) {
-  const ul = $(elId);
-  ul.innerHTML = "";
-  items.forEach((item) => {
-    const li = document.createElement("li");
-    appendBidiSafe(li, item);
-    ul.appendChild(li);
+function syncLocalBadge(localCustomizations) {
+  const count = (localCustomizations?.active_files || []).length;
+  const badge = $("local-badge");
+  if (count > 0) {
+    badge.textContent = String(count);
+    badge.hidden = false;
+  } else {
+    badge.hidden = true;
+  }
+}
+
+function hydrateLocalSettingsForm(settings) {
+  if (!settings) return;
+  $("local-max-budget").value =
+    settings.max_monthly_budget_nis !== null && settings.max_monthly_budget_nis !== undefined
+      ? String(settings.max_monthly_budget_nis)
+      : "";
+  $("local-shabbat").checked = Boolean(settings.require_shabbat_quiet_window_for_outreach);
+  $("local-no-vps").checked = Boolean(settings.forbid_vps_docker);
+}
+
+async function runAuditStep(advanceToStep3 = true) {
+  showAlert("");
+  const res = await apiPost("/api/session/approve-and-audit", {
+    session_id: appState.sessionId,
+    domain_key: appState.selectedDomain,
+    language: appState.lang,
+    confirmation: "Утверждаю",
   });
+  if (!res.ok || res.data.status !== "OK") {
+    showAlert(res.data.reason || "Не удалось запустить отраслевой аудит");
+    return;
+  }
+  const bm = res.data.benchmark;
+  renderList("audit-alternatives", bm.alternatives || []);
+  renderList("audit-compliance", bm.compliance || []);
+  renderList("audit-diff", bm.diff || []);
+  if (advanceToStep3) setStep(3);
 }
 
 async function runFinalize(advanceToStep4 = true) {
@@ -316,6 +567,9 @@ async function runFinalize(advanceToStep4 = true) {
 
   appState.docs.passport = res.data.business_passport_md;
   appState.docs.buildpack = res.data.build_pack_md;
+  appState.passportData = res.data.passport_data;
+  appState.artifacts = res.data.instant_artifacts;
+
   $("guardrail-summary").textContent = I18N[appState.lang].pass_msg;
 
   const warnings = res.data.guardrails?.warnings || [];
@@ -327,6 +581,11 @@ async function runFinalize(advanceToStep4 = true) {
     warnBox.hidden = true;
   }
 
+  if (appState.artifacts) {
+    $("utility-bar").hidden = false;
+    $("btn-dl-gift").hidden = !appState.artifacts.gift_letter;
+  }
+
   if (advanceToStep4) {
     appState.activeTab = "passport";
     document.querySelectorAll(".tab-btn").forEach((b) => {
@@ -336,27 +595,73 @@ async function runFinalize(advanceToStep4 = true) {
     });
     setStep(4);
   }
-  renderDocViewer();
+  renderActiveTabView();
 }
 
-function renderDocViewer() {
-  $("doc-viewer").textContent = appState.docs[appState.activeTab] || "";
+async function applyLanguage(lang) {
+  appState.lang = lang;
+  const dict = I18N[lang] || I18N.ru;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = dict.dir;
+  document.title = dict.appTitle;
+  $("app-title").textContent = dict.appTitle;
+  $("app-subtitle").textContent = dict.appSubtitle;
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.lang === lang);
+  });
+  renderDomainCards();
+  renderFlags();
+
+  if (appState.activeStep === 3 && appState.sessionId) {
+    await runAuditStep(false);
+  } else if (appState.activeStep === 4 && appState.sessionId) {
+    $("guardrail-summary").textContent = dict.pass_msg;
+    await runFinalize(false);
+  }
 }
 
 async function init() {
   const resp = await fetch("/api/config");
   const cfg = await resp.json();
   appState.domains = cfg.domains || [];
-  const localFiles = cfg.local_customizations?.active_files || [];
-  if (localFiles.length > 0) {
-    const badge = $("local-badge");
-    badge.textContent = `local/: ${localFiles.length}`;
-    badge.hidden = false;
-  }
-  applyLanguage("ru");
+  syncLocalBadge(cfg.local_customizations);
+  hydrateLocalSettingsForm(cfg.local_settings);
+  await applyLanguage("ru");
 
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+  });
+
+  // Панель локальных настроек local/
+  $("btn-toggle-local").addEventListener("click", () => {
+    const panel = $("local-settings-panel");
+    const open = panel.hidden;
+    panel.hidden = !open;
+    $("btn-toggle-local").setAttribute("aria-expanded", String(open));
+    $("local-saved-msg").hidden = true;
+  });
+  $("btn-close-local").addEventListener("click", () => {
+    $("local-settings-panel").hidden = true;
+    $("btn-toggle-local").setAttribute("aria-expanded", "false");
+  });
+  $("btn-save-local").addEventListener("click", async () => {
+    const budgetVal = $("local-max-budget").value.trim();
+    const res = await apiPost("/api/local-settings", {
+      max_monthly_budget_nis: budgetVal === "" ? null : Number(budgetVal),
+      require_shabbat_quiet_window_for_outreach: $("local-shabbat").checked,
+      forbid_vps_docker: $("local-no-vps").checked,
+    });
+    if (res.ok) {
+      syncLocalBadge(res.data.local_customizations);
+      const msg = $("local-saved-msg");
+      msg.textContent = I18N[appState.lang].local_saved;
+      msg.hidden = false;
+    }
   });
 
   $("btn-to-draft").addEventListener("click", async () => {
@@ -373,6 +678,7 @@ async function init() {
 
     const discRes = await apiPost("/api/session/discovery", {
       session_id: appState.sessionId,
+      language: appState.lang,
       domain_key: appState.selectedDomain,
       business_type: $("business-type").value,
       industry: appState.selectedDomain,
@@ -392,7 +698,8 @@ async function init() {
     }
 
     $("draft-tier-badge").textContent = discRes.data.recommended_tier;
-    $("draft-reason").textContent = discRes.data.recommended_reason;
+    $("draft-reason").textContent = "";
+    appendBidiSafe($("draft-reason"), discRes.data.recommended_reason);
 
     appState.detectedFlags = discRes.data.discovery.detected_israel_flags || [];
     renderFlags();
@@ -408,25 +715,7 @@ async function init() {
 
   $("btn-back-1").addEventListener("click", () => setStep(1));
   $("btn-back-2").addEventListener("click", () => setStep(2));
-
-  $("btn-approve-audit").addEventListener("click", async () => {
-    showAlert("");
-    const res = await apiPost("/api/session/approve-and-audit", {
-      session_id: appState.sessionId,
-      domain_key: appState.selectedDomain,
-      confirmation: "Утверждаю",
-    });
-    if (!res.ok || res.data.status !== "OK") {
-      showAlert(res.data.reason || "Не удалось запустить отраслевой аудит");
-      return;
-    }
-    const bm = res.data.benchmark;
-    renderList("audit-alternatives", bm.alternatives || []);
-    renderList("audit-compliance", bm.compliance || []);
-    renderList("audit-diff", bm.diff || []);
-    setStep(3);
-  });
-
+  $("btn-approve-audit").addEventListener("click", () => runAuditStep(true));
   $("btn-finalize").addEventListener("click", () => runFinalize(true));
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -437,7 +726,7 @@ async function init() {
         b.classList.toggle("is-active", active);
         b.setAttribute("aria-selected", String(active));
       });
-      renderDocViewer();
+      renderActiveTabView();
     });
   });
 
@@ -453,16 +742,29 @@ async function init() {
   $("btn-download").addEventListener("click", () => {
     const filename =
       appState.activeTab === "passport"
-        ? `business-passport-${appState.selectedDomain}.md`
+        ? `business-passport-${appState.selectedDomain}-${appState.lang}.md`
         : `universal-build-pack-${appState.selectedDomain}.md`;
-    const blob = new Blob([appState.docs[appState.activeTab] || ""], {
-      type: "text/markdown;charset=utf-8",
-    });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    downloadFile(filename, appState.docs[appState.activeTab] || "", "text/markdown;charset=utf-8");
+  });
+
+  $("btn-dl-ics").addEventListener("click", () => {
+    if (appState.artifacts?.ics) {
+      downloadFile(appState.artifacts.ics.filename, appState.artifacts.ics.content, "text/calendar;charset=utf-8");
+    }
+  });
+  $("btn-dl-csv").addEventListener("click", () => {
+    if (appState.artifacts?.csv) {
+      downloadFile(appState.artifacts.csv.filename, appState.artifacts.csv.content, "text/csv;charset=utf-8");
+    }
+  });
+  $("btn-dl-gift").addEventListener("click", () => {
+    if (appState.artifacts?.gift_letter) {
+      downloadFile(
+        appState.artifacts.gift_letter.filename,
+        appState.artifacts.gift_letter.content,
+        "text/markdown;charset=utf-8"
+      );
+    }
   });
 
   $("btn-print").addEventListener("click", () => window.print());

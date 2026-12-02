@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
+import tempfile
 import threading
 import unittest
 import urllib.error
@@ -22,7 +24,10 @@ _SPEC.loader.exec_module(web_app)
 
 class TestWebWizard(unittest.TestCase):
     def setUp(self) -> None:
-        self.server = web_app.create_server(host="127.0.0.1", port=0, repo_root=REPO_ROOT)
+        self.tmp_dir = tempfile.TemporaryDirectory()
+        self.tmp_root = Path(self.tmp_dir.name)
+        (self.tmp_root / "local").mkdir(parents=True)
+        self.server = web_app.create_server(host="127.0.0.1", port=0, repo_root=self.tmp_root)
         self.port = self.server.server_address[1]
         self.base_url = f"http://127.0.0.1:{self.port}"
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -32,6 +37,7 @@ class TestWebWizard(unittest.TestCase):
         self.server.shutdown()
         self.server.server_close()
         self.thread.join(timeout=3)
+        self.tmp_dir.cleanup()
 
     def _get(self, path: str) -> tuple[int, str]:
         with urllib.request.urlopen(f"{self.base_url}{path}", timeout=5) as resp:
@@ -48,7 +54,10 @@ class TestWebWizard(unittest.TestCase):
             with urllib.request.urlopen(req, timeout=5) as resp:
                 return resp.status, json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as err:
-            return err.code, json.loads(err.read().decode("utf-8"))
+            try:
+                return err.code, json.loads(err.read().decode("utf-8"))
+            finally:
+                err.close()
 
     def test_static_and_config_routes(self) -> None:
         status, html = self._get("/")
@@ -63,8 +72,23 @@ class TestWebWizard(unittest.TestCase):
             set(domain_keys),
             {"osek-patur", "clinics-beauty", "local-services", "small-ecommerce"},
         )
+        self.assertIn("last_verified", cfg)
 
-    def test_full_osek_patur_flow_hebrew_and_guardrail_block(self) -> None:
+    def test_native_hebrew_zero_cyrillic_plus_instant_artifacts_and_local_ui_rules(self) -> None:
+        # 1. Сохраняем локальный лимит бюджета 50 ₪ через UI API (/api/local-settings)
+        l_code, l_res = self._post_json(
+            "/api/local-settings",
+            {
+                "max_monthly_budget_nis": 50,
+                "require_shabbat_quiet_window_for_outreach": True,
+                "forbid_vps_docker": True,
+            },
+        )
+        self.assertEqual(l_code, 200)
+        self.assertTrue((self.tmp_root / "local" / "mcp-rules.json").is_file())
+        self.assertEqual(l_res["local_settings"]["max_monthly_budget_nis"], 50)
+
+        # 2. Запускаем полный поток на иврите
         s_code, start = self._post_json("/api/session/start", {"language": "he"})
         self.assertEqual(s_code, 200)
         sid = start["session_id"]
@@ -73,30 +97,49 @@ class TestWebWizard(unittest.TestCase):
             "/api/session/discovery",
             {
                 "session_id": sid,
+                "language": "he",
                 "domain_key": "osek-patur",
                 "business_type": "עוסק פטור",
-                "industry": "osek-patur",
+                "industry": "שירותים עצמאיים",
                 "pain_point": "דוח שנתי ואיסוף קבלות",
-                "monthly_volume": "15-50 операций в месяц",
-                "current_tools": ["Gmail", "нет сервиса квитанций"],
-                "budget_nis_monthly": 80,
-                "implementation_mode": "MCP + Chrome",
+                "monthly_volume": "15-50",
+                "current_tools": ["Gmail"],
+                "budget_nis_monthly": 50,
+                "implementation_mode": "סוכן שולחני",
                 "human_sms_boundary_confirmed": True,
-                "special_factors": ["супруг", "пенсия", "подарок из-за границы"],
+                "special_factors": ["בן זוג", "פנסיה", "מתנה מחו\"ל"],
                 "expenses_under_30": True,
             },
         )
         self.assertEqual(d_code, 200)
         self.assertEqual(disc["recommended_tier"], "tier_2")
+        self.assertIsNone(re.search(r"[А-Яа-яЁё]", disc["recommended_reason"]))
 
         a_code, audit = self._post_json(
             "/api/session/approve-and-audit",
-            {"session_id": sid, "domain_key": "osek-patur", "confirmation": "מאשר"},
+            {"session_id": sid, "language": "he", "domain_key": "osek-patur", "confirmation": "מאשר"},
         )
         self.assertEqual(a_code, 200)
-        self.assertEqual(audit["audit"]["status"], "OK")
+        bm_blob = json.dumps(audit["benchmark"], ensure_ascii=False)
+        self.assertIsNone(
+            re.search(r"[А-Яа-яЁё]", bm_blob),
+            msg="Ивритский бенчмарк не должен содержать русских букв",
+        )
 
-        # Негативный тест: попытка включить банковский скрапер блокируется
+        # 3. Негативный тест: стоимость 120 ₪ блокируется локальным лимитом 50 ₪ из UI-панели!
+        over_code, over_res = self._post_json(
+            "/api/session/finalize",
+            {
+                "session_id": sid,
+                "language": "he",
+                "estimated_monthly_cost_nis": 120,
+                "expenses_under_30": True,
+            },
+        )
+        self.assertEqual(over_code, 422)
+        self.assertEqual(over_res["status"], "BLOCKED")
+
+        # 4. Негативный тест: банковский скрапер блокируется
         bad_code, bad_res = self._post_json(
             "/api/session/finalize",
             {
@@ -110,7 +153,7 @@ class TestWebWizard(unittest.TestCase):
         self.assertEqual(bad_code, 422)
         self.assertEqual(bad_res["status"], "BLOCKED")
 
-        # Позитивный тест: безопасная финализация на иврите проходит PASS
+        # 5. Позитивный тест: 0 ₪ проходит PASS, чистый иврит + .ics + .csv + шаблон письма дарителя
         ok_code, ok_res = self._post_json(
             "/api/session/finalize",
             {
@@ -122,9 +165,19 @@ class TestWebWizard(unittest.TestCase):
         )
         self.assertEqual(ok_code, 200)
         self.assertEqual(ok_res["status"], "PASS")
-        self.assertIn("דרכון עסקי לפתרון", ok_res["business_passport_md"])
-        self.assertIn("Universal Build Pack", ok_res["build_pack_md"])
-        self.assertIn("Sumit", ok_res["business_passport_md"])
+        self.assertIsNone(
+            re.search(r"[А-Яа-яЁё]", ok_res["business_passport_md"]),
+            msg="Бизнес-паспорт на иврите не должен содержать кириллицы",
+        )
+        self.assertIsNotNone(ok_res["passport_data"])
+        self.assertEqual(len(ok_res["passport_data"]["comparison_rows"]), 3)
+
+        artifacts = ok_res["instant_artifacts"]
+        self.assertIn("BEGIN:VCALENDAR", artifacts["ics"]["content"])
+        self.assertIn("BEGIN:VEVENT", artifacts["ics"]["content"])
+        self.assertTrue(artifacts["csv"]["content"].startswith("\ufeff"))
+        self.assertIsNotNone(artifacts["gift_letter"])
+        self.assertIn("Foreign Cash Gift Declaration", artifacts["gift_letter"]["content"])
 
 
 if __name__ == "__main__":

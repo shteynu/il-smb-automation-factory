@@ -1,0 +1,18 @@
+{
+  "dxt_version": "0.1",
+  "name": "il-smb-automation-factory",
+  "display_name": "IL SMB Automation Inspector",
+  "version": "0.3.0",
+  "description": "MCP-инспектор и протокол автоматизации для малого и среднего бизнеса в Израиле (годовая отчётность עוסק פטור, клиники, WhatsApp-лиды, e-commerce).",
+  "author": {
+    "name": "shteynu"
+  },
+  "server": {
+    "type": "python",
+    "entry_point": "server.py",
+    "mcp_config": {
+      "command": "python3",
+      "args": ["${__dirname}/server.py"]
+    }
+  }
+}

@@ -34,7 +34,7 @@ body {
 }
 
 .container {
-  max-width: 960px;
+  max-width: 980px;
   margin-inline: auto;
   padding-inline: 1.25rem;
 }
@@ -86,18 +86,42 @@ body {
 
 .topbar-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
-.badge {
-  font-size: 0.78rem;
-  padding: 0.25rem 0.6rem;
+.btn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--ink);
+  padding: 0.42rem 0.8rem;
   border-radius: 999px;
-  background: var(--ok-soft);
-  color: var(--ok);
-  border: 1px solid #bbf7d0;
+  font: inherit;
+  font-size: 0.84rem;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-chip:hover {
+  border-color: var(--accent);
+}
+
+.badge-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.25rem;
+  block-size: 1.25rem;
+  padding-inline: 0.35rem;
+  border-radius: 999px;
+  background: var(--ok);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .lang-switch {
@@ -127,6 +151,31 @@ body {
 
 .main-shell {
   padding-block: 1.75rem 3.5rem;
+}
+
+.local-panel {
+  margin-block-end: 1.25rem;
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.local-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-block-end: 1rem;
+}
+
+.local-panel-head h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.1rem;
+}
+
+.local-checks {
+  display: flex;
+  flex-direction: column;
 }
 
 .stepper {
@@ -417,13 +466,55 @@ button:focus-visible {
   gap: 0.5rem;
 }
 
+.utility-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: var(--ok-soft);
+  border: 1px solid #bbf7d0;
+  margin-block-end: 1rem;
+}
+
+.utility-title {
+  font-weight: 700;
+  color: var(--ok);
+  font-size: 0.9rem;
+}
+
+.utility-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.btn-utility {
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.45rem 0.85rem;
+  border-radius: 9px;
+  border: 1px solid #86efac;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.btn-utility:hover {
+  border-color: var(--ok);
+  background: #f0fdf4;
+}
+
 .tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   border-block-end: 1px solid var(--border);
   padding-block-end: 0.65rem;
-  margin-block-end: 1rem;
+  margin-block-end: 1.15rem;
 }
 
 .tab-btn {
@@ -441,6 +532,137 @@ button:focus-visible {
   background: var(--ink);
   border-color: var(--ink);
   color: #fff;
+}
+
+/* Визуальный Бизнес-паспорт (экран + чистый PDF) */
+.passport-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.passport-hero {
+  background: linear-gradient(135deg, #14213d 0%, #1e3a8a 100%);
+  color: #fff;
+  border-radius: 12px;
+  padding: 1.35rem 1.5rem;
+}
+
+.passport-hero h3 {
+  margin: 0 0 0.55rem;
+  font-size: 1.25rem;
+}
+
+.passport-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-block-start: 0.75rem;
+}
+
+.metric-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.passport-section h4 {
+  margin: 0 0 0.65rem;
+  font-size: 1.02rem;
+  color: var(--ink);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 0.7rem 0.85rem;
+  text-align: start;
+  border-block-end: 1px solid var(--border);
+}
+
+.compare-table th {
+  background: var(--surface-muted);
+  font-weight: 700;
+}
+
+.compare-table tr:last-child td {
+  border-block-end: 0;
+  background: var(--ok-soft);
+  font-weight: 600;
+}
+
+.shield-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.7rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.shield-item {
+  background: var(--surface-muted);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.9rem;
+}
+
+.shield-item.is-highlight {
+  background: var(--ok-soft);
+  border-inline-start-color: var(--ok);
+}
+
+.pilot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.pilot-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+}
+
+.pilot-days {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  margin-block-end: 0.45rem;
+}
+
+.pilot-card p {
+  margin: 0;
+  font-size: 0.89rem;
+}
+
+.passport-disclaimer {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  border: 1px solid #fde68a;
+  color: var(--warn);
+  font-size: 0.86rem;
 }
 
 .doc-viewer {
@@ -461,6 +683,7 @@ button:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+  align-items: center;
   justify-content: flex-end;
   margin-block-start: 1.25rem;
 }
@@ -472,6 +695,11 @@ button:focus-visible {
   border-radius: 10px;
   border: 1px solid transparent;
   cursor: pointer;
+}
+
+.btn-sm {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
 }
 
 .btn-primary {
@@ -508,17 +736,22 @@ button:focus-visible {
 }
 
 @media print {
+  body {
+    background: #fff;
+  }
   .topbar-controls,
   .stepper,
-  .actions,
-  .export-actions,
-  .tabs {
+  .local-panel,
+  .no-print {
     display: none !important;
   }
-  .doc-viewer {
-    max-block-size: none;
-    overflow: visible;
+  .card {
     border: 0;
+    box-shadow: none;
     padding: 0;
+  }
+  .passport-hero {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

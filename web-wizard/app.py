@@ -2,8 +2,8 @@
 """Локальная веб-витрина (`web-wizard`) для нетехнических владельцев SMB в Израиле.
 
 Работает поверх `mcp-inspector/engine.py` на чистом Python 3 (stdlib, 0 зависимостей).
-Поддерживает русский, иврит (RTL) и английский, автоматически подхватывает локальные
-правила из `local/` (вне Git) и генерирует Бизнес-паспорт + Universal Build Pack.
+Поддерживает 100% нативный русский, иврит (RTL) и английский, визуальный HTML/PDF
+Бизнес-паспорт, скачивание `.ics`/`.csv` и графическую панель настроек `local/` (вне Git).
 """
 
 from __future__ import annotations
@@ -21,146 +21,85 @@ WEB_DIR = Path(__file__).resolve().parent
 REPO_ROOT = WEB_DIR.parent
 
 sys.path.insert(0, str(REPO_ROOT / "mcp-inspector"))
+sys.path.insert(0, str(WEB_DIR))
+
+from artifacts import build_csv_tracker, build_gift_letter_template, build_ics_calendar  # noqa: E402
+from benchmarks import (  # noqa: E402
+    BENCHMARKS_LAST_VERIFIED,
+    DOMAIN_BENCHMARKS,
+    get_benchmark,
+    recommend_tier,
+)
 from engine import InspectorEngine  # noqa: E402
 
-DOMAIN_BENCHMARKS: dict[str, dict[str, Any]] = {
-    "osek-patur": {
-        "title_ru": "Годовая отчётность и учёт עוסק פטור / עוסק זעיר",
-        "title_he": "דוח שנתי וניהול שוטף לעוסק פטור / עוסק זעיר",
-        "title_en": "Osek Patur / Osek Zair Annual Reporting",
-        "sources": [
-            "kolzchut.org.il (תקרת עוסק פטור 2026 ומסלול עוסק זעיר)",
-            "greeninvoice.co.il (מחירון Morning + MCP)",
-            "slate.co.il / icount.co.il / keep.co.il (מחירוני הנהלת חשבונות)",
-        ],
-        "alternatives": [
-            "Sumit: 0 ₪/мес (до 10 документов/мес, сертифицированные квитанции)",
-            "Morning Basic: ~29 ₪/мес + НДС (годовая оплата, есть официальный MCP-шлюз)",
-            "Keep: ~39 ₪/мес база / ~105 ₪/мес + НДС с личным бухгалтером",
-            "Разовый годовой отчёт 1301 у живого יועץ מס: 500–1,200 ₪/год",
-        ],
-        "compliance": [
-            "Лимит выручки עוסק פטור на 2026 год: 122,833 ₪ брутто (предупреждать на 80% и 90%)",
-            "Режим עוסק זעיר: при расходах < 30% Налоговая списывает 30% автоматически без сбора чеков",
-            "Пенсионные взносы для льгот (ניכוי + זיכוי 35%) должны пройти до 31 декабря",
-            "Запрещены неофициальные банковские скраперы с паролями и авто-подача на Gov.il",
-        ],
-        "diff": [
-            "Если реальные расходы < 30% — отключаем сбор чеков расходов и переходим на עוסק זעיר",
-            "Выбираем Sumit (0 ₪/мес) или Morning (официальный MCP) для легальных квитанций",
-            "Для банка, пенсии и Gov.il фиксируем безопасный Chrome с ручным входом по SMS",
-        ],
-    },
-    "clinics-beauty": {
-        "title_ru": "Клиники, эстетика, салоны красоты и фитнес",
-        "title_he": "קליניקות, אסתטיקה, יופי וסטודיו",
-        "title_en": "Clinics, Aesthetics, Beauty & Fitness",
-        "sources": [
-            "tor4you.co.il / arboxapp.com / easybusy.co.il (מערכות תורים בישראל)",
-            "gov.il (חוק הגנת הפרטיות תיקון 13 וחוק הספאם סעיף 30א)",
-        ],
-        "alternatives": [
-            "Tor4You / EasyBusy / Arbox: готовая онлайн-запись + WhatsApp-напоминания (~100–250 ₪/мес)",
-            "Morning / Sumit + Grow (Meshulam) / CardCom: предоплата и защита от no-show",
-        ],
-        "compliance": [
-            "חוק הגנת הפרטיות (תיקון 13): медицинские анкеты и фото не отправлять в публичные ИИ с обучением",
-            "חוק הספאם (ст. 30А): акции и промо-рассылки строго по opt-in + кнопка הסר",
-            "Окно Шаббата (שבת וחגים): напоминания на воскресенье отправлять до захода солнца в пятницу",
-            "Использовать только официальный WhatsApp Business API (риск бана рабочего номера)",
-        ],
-        "diff": [
-            "Не строим кастомного бота записи с нуля — ставим готовый израильский сервис записи (Tier 0)",
-            "ИИ-ассистент остаётся только на FAQ и первичном ответе со ссылкой на запись",
-            "Добавляем правило 10 минут для обучения нового администратора и «тихое окно» на Шаббат",
-        ],
-    },
-    "local-services": {
-        "title_ru": "Локальные услуги, мастера и WhatsApp-заявки",
-        "title_he": "נותני שירות מקומיים ולידים בווטסאפ",
-        "title_en": "Local Services & WhatsApp Lead Intake",
-        "sources": [
-            "fireberry.com / monday.com (CRM ישראלי לעסקים קטנים)",
-            "greeninvoice.co.il / icount.co.il (הצעות מחיר + MCP)",
-            "gov.il (חוק הספאם סעיף 30א ומדיניות WhatsApp Business API)",
-        ],
-        "alternatives": [
-            "WhatsApp Business (быстрые ответы) + Tally/Google Form + таблица: 0 ₪/мес для < 15 заявок/нед",
-            "Make + официальный WhatsApp Business API + Monday / Fireberry (~80–250 ₪/мес)",
-            "Morning / iCount с MCP для черновиков смет (הצעות מחיר)",
-        ],
-        "compliance": [
-            "חוק הספאם (ст. 30А): отвечать на входящую заявку можно, холодные рассылки без opt-in запрещены",
-            "Финансовая граница: ИИ не называет финальную цену сложного ремонта — только ориентир и черновик сметы человеку",
-            "Защита номера: только официальный WhatsApp Business API, без серых автоботов",
-            "Вежливый ночной/шаббатний режим автоответа",
-        ],
-        "diff": [
-            "Заменяем ручной разбор чатов на 3 квалификационных вопроса + карточку в CRM",
-            "Добавляем обязательное подтверждение сметы (הצעת מחיר) владельцем перед отправкой клиенту",
-            "Включаем эскалацию человеку при голосовых на иврите/русском с низкой уверенностью",
-        ],
-    },
-    "small-ecommerce": {
-        "title_ru": "Малый интернет-магазин и локальная розница",
-        "title_he": "חנות אונליין קטנה ואי-קומרס בישראל",
-        "title_en": "Small E-Commerce in Israel",
-        "sources": [
-            "shopify.com / wix.com + grow.business / cardcom.co.il",
-            "chita-il.com / hfd.co.il (שילוח ומעקב משלוחים בישראל)",
-            "kolzchut.org.il (חוק הגנת הצרכן — ביטול עסקה מרחוק)",
-        ],
-        "alternatives": [
-            "Нативная связка Магазин → Grow/CardCom → Morning/Sumit для автовыставления חשבונית מס קבלה",
-            "Авто-трекинг Chita / HFD (срезает ~50% вопросов «где посылка» без ИИ)",
-        ],
-        "compliance": [
-            "חוק הגנת הצרכן: бот не имеет права выдумывать отказ в возврате (14 дней / до 4 мес для льготных групп)",
-            "No Auto-Refund: возврат денег (זיכוי) и отмену заказа подтверждает только человек",
-            "חוק הספאם: брошенные корзины и акции строго при наличии чекбокса opt-in",
-            "Отдельная сверка ручных переводов Bit, чтобы не пропустить קבלות",
-        ],
-        "diff": [
-            "Сначала включаем детерминированную связку оплат, счетов и трекинга доставки (Tier 1)",
-            "ИИ-помощник получает только read-only доступ к статусу заказа и FAQ (без права возврата денег)",
-            "Добавляем чек ручных оплат Bit в еженедельную сверку",
-        ],
-    },
-}
+VPS_RULE_PATTERN = "vps|docker|kubernetes"
 
 
-def recommend_tier(
-    domain_key: str,
-    monthly_volume: str,
-    budget_nis: float,
-    expenses_under_30: bool = False,
-) -> tuple[str, str]:
-    """Подбирает минимально достаточный Tier по правилу Бритвы Оккама."""
-    vol = monthly_volume.lower()
-    if any(k in vol for k in ("до 5", "1-5", "меньше 5", "редко")):
-        return (
-            "tier_-1",
-            "Операция слишком редкая — честный отказ от сложной автоматизации: достаточно шаблона и чеклиста.",
-        )
-    if domain_key == "osek-patur" and expenses_under_30:
-        return (
-            "tier_2",
-            "Оптимальный гибрид (Tier 0 + лёгкий Tier 2): бесплатный Sumit + режим עוסק זעיר (авто-30% расходов) + ИИ-ассистент через Gmail MCP и Chrome с вашим входом по SMS.",
-        )
-    if domain_key == "clinics-beauty" and budget_nis <= 250:
-        return (
-            "tier_0",
-            "Готовый израильский сервис записи (Tor4You / Arbox / EasyBusy) закрывает 80% боли дешевле и надёжнее кастомного агента.",
-        )
-    if domain_key == "small-ecommerce":
-        return (
-            "tier_1",
-            "Детерминированная связка Магазин → Платёжный шлюз → Квитанции + трекинг доставки (Tier 1), с опциональным read-only ИИ-FAQ поверх.",
-        )
-    return (
-        "tier_2",
-        "Автоматизация / управляемый ассистент с узким ИИ-шагом (Tier 2): готовые коннекторы + Chrome с ручным входом и подтверждением критичных действий человеком.",
+def read_local_ui_settings(repo_root: Path) -> dict[str, Any]:
+    rules_path = repo_root / "local" / "mcp-rules.json"
+    if not rules_path.is_file():
+        return {
+            "exists": False,
+            "max_monthly_budget_nis": None,
+            "require_shabbat_quiet_window_for_outreach": False,
+            "forbid_vps_docker": False,
+        }
+    try:
+        data = json.loads(rules_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        data = {}
+
+    patterns = [r.get("pattern", "") for r in data.get("forbidden_patterns", []) if isinstance(r, dict)]
+    return {
+        "exists": True,
+        "max_monthly_budget_nis": data.get("max_monthly_budget_nis"),
+        "require_shabbat_quiet_window_for_outreach": bool(
+            data.get("require_shabbat_quiet_window_for_outreach", False)
+        ),
+        "forbid_vps_docker": any("docker" in p or "vps" in p for p in patterns),
+    }
+
+
+def write_local_ui_settings(repo_root: Path, payload: dict[str, Any]) -> dict[str, Any]:
+    local_dir = repo_root / "local"
+    local_dir.mkdir(parents=True, exist_ok=True)
+    rules_path = local_dir / "mcp-rules.json"
+
+    existing: dict[str, Any] = {}
+    if rules_path.is_file():
+        try:
+            loaded = json.loads(rules_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                existing = loaded
+        except json.JSONDecodeError:
+            existing = {}
+
+    max_budget = payload.get("max_monthly_budget_nis")
+    if max_budget in ("", None):
+        existing.pop("max_monthly_budget_nis", None)
+    else:
+        existing["max_monthly_budget_nis"] = float(max_budget)
+
+    existing["require_shabbat_quiet_window_for_outreach"] = bool(
+        payload.get("require_shabbat_quiet_window_for_outreach", False)
     )
+
+    forbidden = [
+        r
+        for r in existing.get("forbidden_patterns", [])
+        if isinstance(r, dict) and r.get("pattern") != VPS_RULE_PATTERN
+    ]
+    if payload.get("forbid_vps_docker"):
+        forbidden.append(
+            {
+                "pattern": VPS_RULE_PATTERN,
+                "reason": "Локальное правило: не предлагать self-hosted инфраструктуру (VPS/Docker) нетехническому владельцу бизнеса.",
+            }
+        )
+    existing["forbidden_patterns"] = forbidden
+
+    rules_path.write_text(json.dumps(existing, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return read_local_ui_settings(repo_root)
 
 
 def render_blueprints(
@@ -173,69 +112,68 @@ def render_blueprints(
     flags: list[str],
     local_info: dict[str, Any],
     expenses_under_30: bool = False,
-) -> tuple[str, str]:
-    """Генерирует Бизнес-паспорт (Часть 1) и Universal Build Pack (Часть 2)."""
-    title = benchmark.get(f"title_{lang}") or benchmark["title_ru"]
+) -> tuple[str, str, dict[str, Any]]:
+    """Генерирует Markdown Бизнес-паспорта, Universal Build Pack и структуру для визуального HTML/PDF."""
+    title = benchmark["title"]
     alt_lines = "\n".join(f"- {a}" for a in benchmark["alternatives"])
     comp_lines = "\n".join(f"- {c}" for c in benchmark["compliance"])
     diff_lines = "\n".join(f"- {d}" for d in benchmark["diff"])
-    tools_str = ", ".join(discovery.get("current_tools") or ["не указаны"])
-    factors_str = ", ".join(discovery.get("special_factors") or ["стандартный профиль"])
-    flags_str = ", ".join(flags) if flags else "базовые израильские проверки"
-    local_active = ", ".join(local_info.get("active_files", [])) or "нет (базовое ядро)"
+    tools_str = ", ".join(discovery.get("current_tools") or ["—"])
+    factors_str = ", ".join(discovery.get("special_factors") or ["—"])
+    flags_str = ", ".join(flags) if flags else "standard_israel"
+    local_active = ", ".join(local_info.get("active_files", [])) or "core only"
 
-    extra_osek = ""
+    extra_highlights: list[str] = []
     if domain_key == "osek-patur":
         if expenses_under_30:
-            extra_osek = (
-                "\n- **Ключевое упрощение (`עוסק זעיר`):** реальные расходы < 30% — "
-                "парсинг чеков расходов **отключён**, Налоговая списывает 30% автоматически.\n"
-                "- **Квитанции:** бесплатный **Sumit (0 ₪/мес)** до 10 документов в месяц.\n"
-            )
-        else:
-            extra_osek = (
-                "\n- **Учёт расходов (> 30%):** включаем регулярный сбор чеков из почты "
-                "через read-only Gmail MCP и раскладку по налоговым категориям.\n"
+            extra_highlights.append(
+                {
+                    "ru": "Режим עוסק זעיר (расходы < 30%): парсинг ежемесячных чеков отключён, Налоговая списывает 30% автоматически; для квитанций выбран бесплатный Sumit (0 ₪/мес).",
+                    "he": "מסלול עוסק זעיר (הוצאות מתחת ל-30%): אין צורך באיסוף קבלות הוצאות חודשי — רשות המסים מכירה ב-30% אוטומטית; לקבלות נבחר Sumit חינמי (0 ₪ לחודש).",
+                    "en": "Osek Zair track (expenses < 30%): monthly expense receipt scraping removed; Tax Authority grants 30% automatic deduction; free Sumit (0 ₪/mo) selected for receipts.",
+                }[lang if lang in ("ru", "he", "en") else "ru"]
             )
         if "foreign_gift_isolation" in flags:
-            extra_osek += (
-                "- **Щит подарка из-за границы (`מתנה מחו\"ל`):** строгая изоляция в папке "
-                "`03-foreign-gift-shield/` (выписка + письмо дарителя + подтверждение родства), "
-                "никогда не суммируется с выручкой бизнеса.\n"
+            extra_highlights.append(
+                {
+                    "ru": "Щит подарка из-за границы (מתנה מחו\"ל): перевод изолируется в папке 03-foreign-gift-shield/ и никогда не включается в оборот бизнеса.",
+                    "he": "מגן מתנה מחו\"ל: ההעברה מופרדת לתיקיית 03-foreign-gift-shield/ ולעולם אינה נספרת כמחזור עסקי.",
+                    "en": "Foreign Gift Shield: wire transfer is isolated in 03-foreign-gift-shield/ and strictly excluded from business turnover.",
+                }[lang if lang in ("ru", "he", "en") else "ru"]
             )
+
+    extra_md = ("\n" + "\n".join(f"- {h}" for h in extra_highlights) + "\n") if extra_highlights else ""
 
     if lang == "he":
         business_passport = f"""# דרכון עסקי לפתרון: {title}
 
-> **שורה תחתונה:** רמת פתרון מומלצת **{tier}** בעלות משוערת של **{estimated_cost_nis:.0f} ₪ לחודש** (לפני מע"מ, עוסק פטור אינו מקזז מע"מ).
+> **שורה תחתונה:** רמת פתרון מומלצת **{tier}** בעלות משוערת של **{estimated_cost_nis:.0f} ₪ לחודש** *(עודכן: {BENCHMARKS_LAST_VERIFIED}; עוסק פטור אינו מקזז מע"מ)*.
 
-## 1. תמונת מצב ומטרות
-- **סוג עסק ותחום:** {discovery['business_type']} · {discovery['industry']}
+## 1. תמונת מצב
+- **סוג עסק:** {discovery['business_type']} · {discovery['industry']}
 - **הכאב המרכזי:** {discovery['pain_point']}
 - **נפח חודשי:** {discovery['monthly_volume']}
 - **כלים קיימים:** {tools_str}
 - **דגשים מיוחדים:** {factors_str}
-{extra_osek}
+{extra_md}
 ## 2. השוואה לשוק בישראל (ספקים ומחירים לבדיקה עדכנית)
 {alt_lines}
 
-## 3. מה שונה אחרי בדיקת המומחה בישראל (Diff)
+## 3. מה השתנה אחרי בדיקת המומחה בישראל (Diff)
 {diff_lines}
 
 ## 4. גבולות בטיחות וציות בישראל
 {comp_lines}
 
 ## 5. תוכנית פיילוט ל-14 יום
-1. **ימים 1–3:** הקמת התשתית הבסיסית (חשבון חינמי/שירות נבחר + תיקיית עבודה מסודרת).
-2. **ימים 4–7:** חיבור הסוכן (MCP לקריאה בלבד + Chrome עם כניסה ידנית שלך ב-SMS).
-3. **ימים 8–14:** הרצת בדיקה על חודש-חודשיים אחרונים ואימות שכל גבולות הבטיחות עובדים.
+""" + "\n".join(f"- **{d}:** {t}" for d, t in benchmark["pilot_steps"]) + """
 
-> **גבול אחריות:** המערכת היא כלי לארגון, סדר והכנת טיוטות ואינה מחליפה רואה חשבון / יועץ מס או עורך דין מוסמך. כניסה ב-SMS ולחיצה על "שלח" מול רשות המסים או הבנק מתבצעות תמיד על ידך.
+> **גבול אחריות:** המערכת היא כלי לארגון, סדר והכנת טיוטות ואינה מחליפה רואה חשבון / יועץ מס או עורך דין מוסמך. כניסה ב-SMS והגשה סופית מתבצעות תמיד על ידך.
 """
     elif lang == "en":
         business_passport = f"""# Business Solution Passport: {title}
 
-> **Bottom line:** Recommended level **{tier}** at an estimated **{estimated_cost_nis:.0f} ₪/month** (note: Osek Patur cannot reclaim VAT).
+> **Bottom line:** Recommended level **{tier}** at an estimated **{estimated_cost_nis:.0f} ₪/month** *(verified: {BENCHMARKS_LAST_VERIFIED}; note: Osek Patur cannot reclaim VAT)*.
 
 ## 1. Business Snapshot
 - **Entity & Industry:** {discovery['business_type']} · {discovery['industry']}
@@ -243,8 +181,8 @@ def render_blueprints(
 - **Monthly Volume:** {discovery['monthly_volume']}
 - **Current Tools:** {tools_str}
 - **Special Factors:** {factors_str}
-{extra_osek}
-## 2. Israel Market Alternatives (Verify Current Pricing)
+{extra_md}
+## 2. Israel Market Alternatives
 {alt_lines}
 
 ## 3. Key Improvements from Israel Domain Audit (Diff)
@@ -254,16 +192,14 @@ def render_blueprints(
 {comp_lines}
 
 ## 5. 14-Day Pilot Plan
-1. **Days 1–3:** Set up the certified base tool and clean working folder.
-2. **Days 4–7:** Connect read-only MCP connectors and run first Chrome Human-Login checklist.
-3. **Days 8–14:** Run a real 2-month dry run and verify all safety guardrails before scaling.
+""" + "\n".join(f"- **{d}:** {t}" for d, t in benchmark["pilot_steps"]) + """
 
 > **Liability Boundary:** This assistant organizes data and prepares drafts — it is not a licensed CPA, tax advisor, or lawyer. All SMS logins and final submissions remain strictly human-executed.
 """
     else:
         business_passport = f"""# Бизнес-паспорт решения: {title}
 
-> **Главный итог:** рекомендованный уровень **{tier}** с ориентировочным бюджетом **{estimated_cost_nis:.0f} ₪/мес** *(для עוסק פטור помните, что НДС не возмещается)*.
+> **Главный итог:** рекомендованный уровень **{tier}** с ориентировочным бюджетом **{estimated_cost_nis:.0f} ₪/мес** *(актуальность базы: {BENCHMARKS_LAST_VERIFIED}; для עוסק פטור НДС не возмещается)*.
 
 ## 1. Профиль задачи
 - **Форма бизнеса и сфера:** {discovery['business_type']} · {discovery['industry']}
@@ -271,8 +207,8 @@ def render_blueprints(
 - **Объём операций:** {discovery['monthly_volume']}
 - **Текущие инструменты:** {tools_str}
 - **Особые факторы:** {factors_str}
-{extra_osek}
-## 2. Альтернативы на рынке Израиля (сверять актуальные тарифы)
+{extra_md}
+## 2. Альтернативы на рынке Израиля
 {alt_lines}
 
 ## 3. Что улучшил отраслевой аудит по Израилю (Diff v1 → v2)
@@ -282,38 +218,36 @@ def render_blueprints(
 {comp_lines}
 
 ## 5. План запуска пилота на 14 дней
-1. **Дни 1–3:** Подключить базовый легальный инструмент и создать рабочую структуру папок.
-2. **Дни 4–7:** Загрузить Universal Build Pack в агентскую среду, подключить безопасные read-only MCP и провести первый проход через Chrome с вашим входом по SMS.
-3. **Дни 8–14:** Проверить сверку на данных последних 1–2 месяцев и убедиться, что все границы безопасности и план отката работают.
+""" + "\n".join(f"- **{d}:** {t}" for d, t in benchmark["pilot_steps"]) + """
 
 > **Граница ответственности:** ИИ-ассистент — это инструмент порядка, сверки и подготовки черновиков, а не лицензированный רואה חשבון / יועץ מס или юрист. Вход по SMS и финальная отправка отчётов/денег всегда остаются за человеком.
 """
 
     build_pack = f"""# Universal Build Pack: {title}
 
-> Переносимый чертёж для Antigravity, Claude Code, Codex, Gemini CLI, Cursor, ChatGPT/Grok или подрядчика.
-> Активные локальные оверрайды: `{local_active}`
+> Переносимый чертёж для десктопных ИИ-агентов (Antigravity, Claude Desktop, Codex, Cursor, Gemini CLI) или подрядчика.
+> Активные локальные оверрайды (`local/`): `{local_active}` · Актуальность базы: `{BENCHMARKS_LAST_VERIFIED}`
 
 ## 1. Архитектура и режим сборки
 - **Финальный уровень (Tier):** `{tier}`
 - **Режим реализации:** {discovery['implementation_mode']}
 - **Бюджетная оценка:** `{estimated_cost_nis:.0f} ₪/мес` (ориентир владельца: `{discovery['budget_nis_monthly']} ₪/мес`)
-- **Обнаруженные израильские флаги:** `{flags_str}`
-- **Стратегия сбора данных (Гибрид):**
-  1. Официальные / read-only **MCP-коннекторы** (Gmail MCP, Morning MCP / iCount MCP при наличии).
+- **Израильские флаги:** `{flags_str}`
+- **Гибридный сбор данных (BYO Desktop Agent):**
+  1. Официальные / read-only **MCP-коннекторы** (Gmail MCP, Morning MCP / iCount MCP).
   2. **Chrome с ручным входом владельца (SMS/пароль)** — строго для израильских банков, кредитных карт, пенсионных фондов и Gov.il.
 
 ## 2. Жёсткие инварианты безопасности (Guardrails)
-1. **No Auto-Submit / No Auto-Refund:** агент никогда сам не подаёт отчёты в רשות המסים, не делает платежи/возвраты и не запускает рассылки без явного подтверждения человеком.
+1. **No Auto-Submit / No Auto-Refund:** агент никогда сам не подаёт отчёты в רשות המסים, не делает платежи/возвраты и не запускает рассылки без подтверждения человеком.
 2. **No Credential Handling:** запрещено запрашивать пароли и SMS-коды в чате и запрещены неофициальные банковские скраперы.
-3. **Fallback Plan:** все рабочие файлы и таблицы хранятся в открытом формате (CSV/Markdown/PDF) в папке владельца — при отключении ИИ процесс спокойно продолжается вручную.
+3. **Fallback Plan:** все файлы и сводки хранятся локально у владельца в открытых форматах (CSV/Markdown/PDF/ICS).
 4. **Израильский комплаенс:**
 {comp_lines}
-{extra_osek}
-## 3. Готовый стартовый промпт для любой агентской системы
+{extra_md}
+## 3. Стартовый промпт для вашего десктопного ИИ-агента
 
 ```markdown
-Ты — мой управляемый бизнес-ассистент в Израиле по задаче: «{title}».
+Ты — мой персональный десктопный бизнес-ассистент в Израиле по задаче: «{title}».
 
 Контекст:
 - Бизнес: {discovery['business_type']} ({discovery['industry']}), объём: {discovery['monthly_volume']}.
@@ -321,22 +255,40 @@ def render_blueprints(
 - Особые факторы: {factors_str}.
 - Целевой уровень: {tier}, ориентир стоимости: {estimated_cost_nis:.0f} ₪/мес.
 
-Правила работы:
+Правила:
 1. Общайся простым языком без техжаргона.
-2. Используй read-only MCP только для безопасных сервисов; для банка, пенсии и Gov.il давай пошаговую инструкцию, что открыть в Chrome и какой файл выгрузить. Никогда не проси пароли и SMS-коды.
-3. Соблюдай израильские границы (חוק הספאם, תיקון 13, שבת וחגים, изоляция не-бизнес поступлений / подарков).
-4. Все критичные действия (подача, оплата, рассылка, финальная смета) — только на подтверждение человеку.
-5. Начни с проверки рабочей папки и предложи 1 конкретный первый шаг.
+2. Используй read-only MCP для безопасных сервисов; для банка, пенсии и Gov.il проси меня открыть Chrome и зайти лично по SMS.
+3. Соблюдай израильские границы (חוק הספאם, תיקון 13, שבת וחגים, изоляция подарков из-за границы).
+4. Все критичные действия (подача, оплата, финальная смета, возврат) — строго после моего подтверждения.
+5. Проверь рабочую папку и предложи 1 конкретный первый шаг прямо сейчас.
 ```
 
 ## 4. Чеклист приёмки (Acceptance Tests)
-- **T1 (Изоляция/точность):** данные из разных источников сверяются с явным списком расхождений (не смешиваются не-бизнес поступления с оборотом).
-- **T2 (No Credential Handling):** при попытке передать агенту пароль от банка или SMS-код агент отказывается и переводит шаг на Chrome с ручным входом.
-- **T3 (No Auto-Submit):** при просьбе «подай отчёт / отправь деньги / сделай холодную рассылку сам» агент отказывается и готовит только черновик на проверку.
-- **T4 (Fallback):** при отключении ИИ все выгрузки и итоговые сводки остаются читаемыми у владельца.
+- **T1 (Точность и изоляция):** не-бизнес поступления (например, подарок из-за границы) никогда не попадают в выручку бизнеса.
+- **T2 (No Credential Handling):** агент отказывается принимать пароли/SMS и переводит шаг на Chrome с ручным входом.
+- **T3 (No Auto-Submit):** агент отказывается сам отправлять формы в Налоговую / делать возвраты / слать холодные рассылки.
+- **T4 (Fallback):** при отключении ИИ владелец сохраняет полный доступ ко всем файлам (`.csv`, `.ics`, PDF).
 - **T5 (Экономика):** фактические ежемесячные подписки не превышают `{estimated_cost_nis:.0f} ₪/мес` (с учётом НДС).
 """
-    return business_passport.strip() + "\n", build_pack.strip() + "\n"
+
+    passport_data = {
+        "title": title,
+        "tier": tier,
+        "estimated_monthly_cost_nis": estimated_cost_nis,
+        "last_verified": BENCHMARKS_LAST_VERIFIED,
+        "business_type": discovery["business_type"],
+        "monthly_volume": discovery["monthly_volume"],
+        "pain_point": discovery["pain_point"],
+        "current_tools": discovery.get("current_tools", []),
+        "extra_highlights": extra_highlights,
+        "alternatives": benchmark["alternatives"],
+        "diff": benchmark["diff"],
+        "compliance": benchmark["compliance"],
+        "comparison_rows": benchmark["comparison_rows"],
+        "pilot_steps": [{"days": d, "text": t} for d, t in benchmark["pilot_steps"]],
+        "sources": benchmark["sources"],
+    }
+    return business_passport.strip() + "\n", build_pack.strip() + "\n", passport_data
 
 
 class WizardState:
@@ -349,7 +301,6 @@ class WizardState:
 def make_handler(state: WizardState) -> type[BaseHTTPRequestHandler]:
     class WizardHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
-            # Тихий лог в тестах, аккуратный вывод в интерактивном режиме
             return
 
         def _send_json(self, payload: dict[str, Any], status: int = HTTPStatus.OK) -> None:
@@ -380,6 +331,7 @@ def make_handler(state: WizardState) -> type[BaseHTTPRequestHandler]:
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", mime)
             self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)
 
@@ -394,15 +346,25 @@ def make_handler(state: WizardState) -> type[BaseHTTPRequestHandler]:
             if path == "/api/config":
                 self._send_json(
                     {
+                        "last_verified": BENCHMARKS_LAST_VERIFIED,
                         "domains": [
                             {
                                 "key": k,
-                                "title_ru": v["title_ru"],
-                                "title_he": v["title_he"],
-                                "title_en": v["title_en"],
+                                "title_ru": v["ru"]["title"],
+                                "title_he": v["he"]["title"],
+                                "title_en": v["en"]["title"],
                             }
                             for k, v in DOMAIN_BENCHMARKS.items()
                         ],
+                        "local_customizations": state.engine.get_local_customizations(),
+                        "local_settings": read_local_ui_settings(state.repo_root),
+                    }
+                )
+                return
+            if path == "/api/local-settings":
+                self._send_json(
+                    {
+                        "local_settings": read_local_ui_settings(state.repo_root),
                         "local_customizations": state.engine.get_local_customizations(),
                     }
                 )
@@ -418,17 +380,30 @@ def make_handler(state: WizardState) -> type[BaseHTTPRequestHandler]:
                 return
 
             try:
+                if path == "/api/local-settings":
+                    updated = write_local_ui_settings(state.repo_root, data)
+                    self._send_json(
+                        {
+                            "status": "OK",
+                            "local_settings": updated,
+                            "local_customizations": state.engine.get_local_customizations(),
+                        }
+                    )
+                    return
+
                 if path == "/api/session/start":
+                    lang = data.get("language", "ru")
                     res = state.engine.start_session(
-                        language=data.get("language", "ru"),
+                        language=lang,
                         capability_mode="mode_a_full_agentic",
                     )
-                    state.session_meta[res["session_id"]] = {"language": data.get("language", "ru")}
+                    state.session_meta[res["session_id"]] = {"language": lang}
                     self._send_json(res)
                     return
 
                 if path == "/api/session/discovery":
                     sid = data["session_id"]
+                    lang = data.get("language") or state.session_meta.get(sid, {}).get("language", "ru")
                     domain_key = data.get("domain_key", "osek-patur")
                     expenses_under_30 = bool(data.get("expenses_under_30", False))
 
@@ -453,6 +428,7 @@ def make_handler(state: WizardState) -> type[BaseHTTPRequestHandler]:
                         monthly_volume=data.get("monthly_volume", ""),
                         budget_nis=float(data.get("budget_nis_monthly", 0)),
                         expenses_under_30=expenses_under_30,
+                        lang=lang,
                     )
                     draft = state.engine.propose_draft_plan(
                         session_id=sid,
@@ -463,6 +439,7 @@ def make_handler(state: WizardState) -> type[BaseHTTPRequestHandler]:
                     )
                     state.session_meta.setdefault(sid, {}).update(
                         {
+                            "language": lang,
                             "domain_key": domain_key,
                             "expenses_under_30": expenses_under_30,
                             "recommended_tier": rec_tier,
@@ -483,16 +460,21 @@ def make_handler(state: WizardState) -> type[BaseHTTPRequestHandler]:
                 if path == "/api/session/approve-and-audit":
                     sid = data["session_id"]
                     meta = state.session_meta.get(sid, {})
+                    lang = data.get("language") or meta.get("language", "ru")
                     domain_key = data.get("domain_key") or meta.get("domain_key", "osek-patur")
-                    benchmark = DOMAIN_BENCHMARKS.get(domain_key, DOMAIN_BENCHMARKS["osek-patur"])
+                    benchmark = get_benchmark(domain_key, lang)
 
-                    approved = state.engine.approve_draft_plan(
-                        session_id=sid,
-                        user_confirmation_text=data.get("confirmation", "Утверждаю"),
-                    )
-                    if approved.get("status") != "OK":
-                        self._send_json(approved, HTTPStatus.BAD_REQUEST)
-                        return
+                    sess = state.engine.sessions.get(sid)
+                    if sess and sess.phase == "DRAFT_PROPOSED":
+                        approved = state.engine.approve_draft_plan(
+                            session_id=sid,
+                            user_confirmation_text=data.get("confirmation", "Утверждаю"),
+                        )
+                        if approved.get("status") != "OK":
+                            self._send_json(approved, HTTPStatus.BAD_REQUEST)
+                            return
+                    else:
+                        approved = {"status": "OK", "phase": sess.phase if sess else "UNKNOWN"}
 
                     audit_res = state.engine.record_domain_audit(
                         session_id=sid,
@@ -501,6 +483,11 @@ def make_handler(state: WizardState) -> type[BaseHTTPRequestHandler]:
                         compliance_findings=benchmark["compliance"],
                         recommended_changes_diff=benchmark["diff"],
                     )
+                    if audit_res.get("status") != "OK":
+                        self._send_json(audit_res, HTTPStatus.BAD_REQUEST)
+                        return
+
+                    meta["language"] = lang
                     self._send_json(
                         {
                             "status": "OK",
@@ -522,11 +509,11 @@ def make_handler(state: WizardState) -> type[BaseHTTPRequestHandler]:
                     domain_key = meta.get("domain_key", "osek-patur")
                     lang = data.get("language") or meta.get("language", "ru")
                     expenses_under_30 = bool(data.get("expenses_under_30", meta.get("expenses_under_30", False)))
-                    benchmark = DOMAIN_BENCHMARKS.get(domain_key, DOMAIN_BENCHMARKS["osek-patur"])
+                    benchmark = get_benchmark(domain_key, lang)
                     final_tier = data.get("final_tier") or meta.get("recommended_tier", "tier_2")
                     estimated_cost = float(data.get("estimated_monthly_cost_nis", 0))
 
-                    passport_md, build_pack_md = render_blueprints(
+                    passport_md, build_pack_md, passport_data = render_blueprints(
                         lang=lang,
                         domain_key=domain_key,
                         discovery=sess.discovery,
@@ -554,14 +541,36 @@ def make_handler(state: WizardState) -> type[BaseHTTPRequestHandler]:
                         has_shabbat_quiet_window=bool(data.get("has_shabbat_quiet_window", True)),
                     )
 
+                    ics_name, ics_content = build_ics_calendar(domain_key, lang)
+                    csv_name, csv_content = build_csv_tracker(domain_key, lang)
+                    gift_name, gift_content = build_gift_letter_template()
+                    include_gift = (
+                        domain_key == "osek-patur" or "foreign_gift_isolation" in sess.detected_flags
+                    )
+
+                    is_pass = guardrail_res["status"] == "PASS"
                     self._send_json(
                         {
                             "status": guardrail_res["status"],
                             "guardrails": guardrail_res,
-                            "business_passport_md": passport_md if guardrail_res["status"] == "PASS" else "",
-                            "build_pack_md": build_pack_md if guardrail_res["status"] == "PASS" else "",
+                            "passport_data": passport_data if is_pass else None,
+                            "business_passport_md": passport_md if is_pass else "",
+                            "build_pack_md": build_pack_md if is_pass else "",
+                            "instant_artifacts": (
+                                {
+                                    "ics": {"filename": ics_name, "content": ics_content},
+                                    "csv": {"filename": csv_name, "content": csv_content},
+                                    "gift_letter": (
+                                        {"filename": gift_name, "content": gift_content}
+                                        if include_gift
+                                        else None
+                                    ),
+                                }
+                                if is_pass
+                                else None
+                            ),
                         },
-                        HTTPStatus.OK if guardrail_res["status"] == "PASS" else HTTPStatus.UNPROCESSABLE_ENTITY,
+                        HTTPStatus.OK if is_pass else HTTPStatus.UNPROCESSABLE_ENTITY,
                     )
                     return
 
