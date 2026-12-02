@@ -278,11 +278,24 @@ function setStep(step) {
 }
 
 function appendBidiSafe(parent, text) {
+  const str = String(text);
   if (appState.lang === "he") {
-    parent.appendChild(document.createTextNode(String(text)));
+    // Изолируем числовые диапазоны (1–3, 1,400–2,500) и ASCII-пути (03-foreign-gift-shield/) в LTR внутри RTL
+    const heParts = str.split(/([0-9][0-9.,]*[–\-][0-9][0-9.,]*|[A-Za-z0-9_.-]+\/[A-Za-z0-9_.\-/]*)/g);
+    heParts.forEach((part) => {
+      if (!part) return;
+      if (/^[0-9][0-9.,]*[–\-][0-9]|^[A-Za-z0-9_.-]+\//.test(part)) {
+        const bdi = document.createElement("bdi");
+        bdi.dir = "ltr";
+        bdi.textContent = part;
+        parent.appendChild(bdi);
+      } else {
+        parent.appendChild(document.createTextNode(part));
+      }
+    });
     return;
   }
-  const parts = String(text).split(/([\u0590-\u05FF]+(?:[\s"'״׳\-/]+[\u0590-\u05FF]+)*)/g);
+  const parts = str.split(/([\u0590-\u05FF]+(?:[\s"'״׳\-/]+[\u0590-\u05FF]+)*)/g);
   parts.forEach((part) => {
     if (!part) return;
     if (/[\u0590-\u05FF]/.test(part)) {
@@ -460,7 +473,7 @@ function renderVisualPassport() {
     card.className = "pilot-card";
     const badge = document.createElement("span");
     badge.className = "pilot-days";
-    badge.textContent = step.days;
+    appendBidiSafe(badge, step.days);
     const text = document.createElement("p");
     appendBidiSafe(text, step.text);
     card.appendChild(badge);
